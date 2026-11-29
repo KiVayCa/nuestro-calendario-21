@@ -677,6 +677,14 @@ ajustes adicionales antes de empezar la fase 15 Android.
 
 ## Próximas fases
 
+### Minimapa en Recuerdos · 29/11/2026
+
+El formulario de nuevo lugar ofrece mapa Leaflet, selección por toque,
+marcador arrastrable, zoom, sincronización de búsqueda y coordenadas, y
+ubicación actual solo mediante acción explícita. El mapa se libera al cerrar
+el formulario y no modifica el recuerdo ni guarda datos hasta confirmar.
+Sin cambios de esquema ni APK; validación DOM de selección, arrastre y guardado.
+
 ### Nuestras aventuras sin filtros · 29/11/2026
 
 Ruleta, ideas, creación de experiencias/sorpresas/cupones, pasaporte y lista

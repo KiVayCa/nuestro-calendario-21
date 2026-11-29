@@ -1,6 +1,7 @@
 (function () {
   let placesMapInstance = null;
   let placeDraftMarker = null;
+  let memoryPlaceMap = null, memoryPlaceMarker = null, memoryPlaceMapElement = null;
   let currentLocationMarker = null;
   let currentLocationAccuracy = null;
   let placeSearchResults = [];
@@ -428,8 +429,7 @@
     } else if (mode === "memory") {
       setField("adv_memory_place_title", name);
       setField("adv_memory_place_address", address);
-      setField("adv_memory_place_latitude", lat);
-      setField("adv_memory_place_longitude", lon);
+      selectMemoryPlacePoint(lat, lon, true);
     } else {
       setField("adv_title", name);
       setField("adv_address", address);
@@ -543,14 +543,71 @@
     await advLoadAll();
   }
   window.savePlace = savePlace;
+  function disposeMemoryPlaceMap() {
+    if (memoryPlaceMap) memoryPlaceMap.remove();
+    memoryPlaceMap = memoryPlaceMarker = memoryPlaceMapElement = null;
+  }
+  window.disposeMemoryPlaceMap = disposeMemoryPlaceMap;
+  function memoryPlaceCoordinates() {
+    const lat=$("adv_memory_place_latitude")?.value,lon=$("adv_memory_place_longitude")?.value;
+    if(lat==null||lon==null||lat===""||lon==="")return null;
+    const point=[Number(lat),Number(lon)];
+    return point.every(Number.isFinite)&&Math.abs(point[0])<=90&&Math.abs(point[1])<=180?point:null;
+  }
+  function selectMemoryPlacePoint(lat,lon,center=false) {
+    if(!Number.isFinite(lat)||!Number.isFinite(lon)||Math.abs(lat)>90)return;
+    lon=((lon+180)%360+360)%360-180;
+    const point=[Number(lat.toFixed(6)),Number(lon.toFixed(6))];
+    setField("adv_memory_place_latitude",point[0]);setField("adv_memory_place_longitude",point[1]);
+    if(memoryPlaceMap&&memoryPlaceMapElement?.isConnected){
+      if(memoryPlaceMarker)memoryPlaceMarker.setLatLng(point);
+      else {
+        memoryPlaceMarker=L.marker(point,{draggable:true,title:"Ubicación elegida"}).addTo(memoryPlaceMap);
+        memoryPlaceMarker.on("dragend",()=>{const pos=memoryPlaceMarker.getLatLng();selectMemoryPlacePoint(pos.lat,pos.lng);});
+      }
+      if(center)memoryPlaceMap.setView(point,Math.max(16,memoryPlaceMap.getZoom()));
+    }
+    const status=$("memoryPlaceMapStatus");if(status)status.textContent="📍 Ubicación seleccionada. Puedes mover el marcador para ajustarla.";
+  }
+  function initMemoryPlaceMap() {
+    const el=$("memoryPlaceMap");if(!el)return;
+    disposeMemoryPlaceMap();
+    if(!window.L){el.textContent="Mapa no disponible. Puedes buscar el lugar o escribir sus coordenadas.";return;}
+    el.textContent="";
+    $("memoryPlaceMapStatus").textContent="Toca el mapa y mueve el marcador hasta encontrar el punto exacto.";
+    const point=memoryPlaceCoordinates(),current=selectedPlaceById($("adv_place_id")?.value);
+    const savedPoint=current?.latitude!=null&&current?.longitude!=null?[Number(current.latitude),Number(current.longitude)]:null;
+    const validSaved=savedPoint?.every(Number.isFinite)&&Math.abs(savedPoint[0])<=90&&Math.abs(savedPoint[1])<=180;
+    memoryPlaceMapElement=el;
+    memoryPlaceMap=L.map(el,{scrollWheelZoom:false,worldCopyJump:true}).setView(point||(validSaved?savedPoint:[4.4389,-75.2322]),point||validSaved?15:13);
+    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a>'}).addTo(memoryPlaceMap);
+    memoryPlaceMap.on("click",e=>selectMemoryPlacePoint(e.latlng.lat,e.latlng.lng));
+    if(point)selectMemoryPlacePoint(...point);
+    const map=memoryPlaceMap;setTimeout(()=>{if(memoryPlaceMap===map&&el.isConnected)map.invalidateSize();},100);
+  }
+  window.syncMemoryPlaceMap = function(){
+    const point=memoryPlaceCoordinates();
+    if(point)selectMemoryPlacePoint(...point,true);
+    else if(memoryPlaceMarker&&memoryPlaceMap){memoryPlaceMap.removeLayer(memoryPlaceMarker);memoryPlaceMarker=null;}
+  };
+  window.locateMemoryPlace = function(){
+    const map=memoryPlaceMap,status=$("memoryPlaceMapStatus");
+    if(!status)return;
+    if(!map||!navigator.geolocation){status.textContent="La ubicación actual no está disponible. Puedes buscar el sitio o introducir coordenadas.";return;}
+    status.textContent="Buscando tu ubicación…";
+    navigator.geolocation.getCurrentPosition(pos=>{
+      if(memoryPlaceMap===map&&status.isConnected)selectMemoryPlacePoint(pos.coords.latitude,pos.coords.longitude,true);
+    },()=>{if(memoryPlaceMap===map&&status.isConnected)status.textContent="No se pudo obtener tu ubicación. Marca el lugar en el mapa.";},{enableHighAccuracy:true,timeout:15000,maximumAge:30000});
+  };
   function memoryPlacePanel() {
     return '<button type="button" class="btn" id="memoryPlaceToggle" aria-expanded="false" onclick="toggleMemoryPlace()">＋ Crear lugar aquí mismo</button>' +
       '<section id="memoryPlaceDraft" class="advCard memoryPlaceDraft" hidden><h3>📍 Nuevo lugar</h3><p class="advMeta">Se guardará en Lugares y quedará seleccionado en este recuerdo.</p>' +
       '<div class="field"><label>Buscar sitio o dirección</label><div class="memoryPlaceSearch"><input id="memoryPlaceQuery" type="search" placeholder="Nombre y ciudad"><button type="button" class="btn" onclick="searchMemoryPlace()">Buscar</button></div><div id="memoryPlaceResults" class="placeSearchResults"></div></div>' +
+      '<div class="field"><label>Elige el punto en el mapa</label><div id="memoryPlaceMap" class="memoryPlaceMap" aria-label="Mapa para seleccionar una ubicación"></div><p class="advMeta" id="memoryPlaceMapStatus" role="status">Toca el mapa y mueve el marcador hasta encontrar el punto exacto.</p><button type="button" class="btn" onclick="locateMemoryPlace()">📍 Usar mi ubicación actual</button></div>'+
       input("memory_place_title","Nombre del lugar")+input("memory_place_address","Dirección (opcional)")+
       select("memory_place_category","Categoría",[["especial","Especial"],["cita","Cita"],["viaje","Viaje"],["restaurante","Restaurante"],["hogar","Hogar"]])+
       input("memory_place_google_maps_url","Enlace de Google Maps (opcional)","url")+
-      '<div class="advFormGrid">'+input("memory_place_latitude","Latitud (opcional)","number",'step="any"')+input("memory_place_longitude","Longitud (opcional)","number",'step="any"')+'</div>'+
+      '<div class="advFormGrid">'+input("memory_place_latitude","Latitud (opcional)","number",'step="any" onchange="syncMemoryPlaceMap()"')+input("memory_place_longitude","Longitud (opcional)","number",'step="any" onchange="syncMemoryPlaceMap()"')+'</div>'+
       '<div class="memoryPlaceSearch"><button type="button" class="btn" onclick="toggleMemoryPlace(false)">Cancelar lugar</button><button type="button" class="btn primary" id="memoryPlaceSave" onclick="saveMemoryPlace()">Guardar y vincular 📍</button></div></section>';
   }
   window.toggleMemoryPlace = function(force) {
@@ -558,6 +615,7 @@
     if(!panel||$("memoryPlaceSave")?.disabled)return;
     panel.hidden=force===false?true:!panel.hidden;
     button.setAttribute("aria-expanded",String(!panel.hidden));
+    if(panel.hidden)disposeMemoryPlaceMap();else initMemoryPlaceMap();
   };
   window.searchMemoryPlace = function(){runPlaceSearch($("memoryPlaceQuery")?.value,"memoryPlaceResults","memory");};
   window.memoryPlaceReady = function(){
@@ -580,7 +638,7 @@
       advCache.places=[data,...(advCache.places||[]).filter(p=>p.id!==data.id)];
       if(!panel.isConnected||$("memoryPlaceDraft")!==panel||$("adv_place_id")!==selector)return;
       const option=document.createElement("option");option.value=data.id;option.textContent=data.name+(data.address?" — "+data.address:"");selector.append(option);selector.value=data.id;
-      panel.hidden=true;$("memoryPlaceToggle").setAttribute("aria-expanded","false");
+      panel.hidden=true;disposeMemoryPlaceMap();$("memoryPlaceToggle").setAttribute("aria-expanded","false");
       ["title","address","latitude","longitude","google_maps_url"].forEach(k=>setField("adv_memory_place_"+k,""));
       $("memoryPlaceQuery").value="";$("memoryPlaceResults").replaceChildren();
       showAppToast("Lugar guardado y vinculado al recuerdo. 📍");

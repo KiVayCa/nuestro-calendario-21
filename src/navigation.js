@@ -151,6 +151,7 @@ function renderAdvanced({ preserveInputs = false } = {}) {
 }
 
 function openAdvModal(title, body) {
+  window.disposeMemoryPlaceMap?.();
   if(title!=="Ajustar portada ❤️"&&title!=="Ajustar foto 📸")photoFrameDraft=null;
   const modal = $("advModal");
   document.activeElement?.blur();
@@ -164,6 +165,7 @@ function openAdvModal(title, body) {
 }
 
 function closeAdvModal() {
+  window.disposeMemoryPlaceMap?.();
   photoFrameDraft=null;
   const modal = $("advModal");
   if (!modal || !modal.classList.contains("show")) return;
