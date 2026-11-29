@@ -137,7 +137,6 @@ async function saveMemory() {
       return appAlert(error.message);
     }
     if(user?.id!==draft.created_by||couple?.id!==draft.couple_id) return;
-    adventureFilter="all";
     closeAdvModal();
     await advLoadAll();
     showAppToast("Experiencia y recuerdo vinculados. ❤️");

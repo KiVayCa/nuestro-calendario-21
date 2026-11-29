@@ -677,6 +677,15 @@ ajustes adicionales antes de empezar la fase 15 Android.
 
 ## Próximas fases
 
+### Nuestras aventuras sin filtros · 29/11/2026
+
+Ruleta, ideas, creación de experiencias/sorpresas/cupones, pasaporte y lista
+completa de planes y detalles siempre visibles. Se elimina el estado de filtro
+y sus cambios automáticos al guardar; las rutas antiguas de ideas abren la
+misma vista completa. Se preservan las restricciones de detalles secretos y
+los vínculos existentes. Sin cambios de esquema ni APK. Validación web: flujo
+DOM con distintas clases de aventuras y enlaces, además de regresiones.
+
 ### Recuerdos y matrimonio · 29/11/2026
 
 Al crear o editar un recuerdo (también desde una experiencia o plan), se puede

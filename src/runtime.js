@@ -175,7 +175,7 @@ const validAdvancedTabs = new Set([
   "settings",
 ]);
 if (!validAdvancedTabs.has(advancedTab)) advancedTab = "home";
-if(advancedTab==="ideas"){advancedTab="aventuras";adventureFilter="discover";}
+if(advancedTab==="ideas"){advancedTab="aventuras";}
 if(advancedTab==="goals"){advancedTab="dreams";dreamsGoalsView="savings";}
 let advCache = {
   gameMatches: [],

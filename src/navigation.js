@@ -1,7 +1,7 @@
 function showAdvancedTab(tab, options = {}) {
   if (!validAdvancedTabs.has(tab)) tab = "home";
   if (!moduleAvailable(tab)) tab = "futuro";
-  if(tab==="ideas"){adventureFilter="discover";tab="aventuras";}
+  if(tab==="ideas"){tab="aventuras";}
   if(tab==="goals"){dreamsGoalsView="savings";tab="dreams";}
   else if(tab==="dreams"&&!options.keepSection)dreamsGoalsView="dreams";
   const area = $("advancedArea"),

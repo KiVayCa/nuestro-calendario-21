@@ -13,7 +13,6 @@ const adventureDefaults = [
 ];
 let adventureChoice = null;
 let adventureBusy = false;
-let adventureFilter = "all";
 const adventureStatus = {pending:"Pendiente",revealed:"Revelada",done:"Vivida",redeemed:"Canjeado",cancelled:"Cancelada"};
 function adventureSecret(a) {
   return a.adventure_secrets?.details || a.adventure_secrets?.[0]?.details || "";
@@ -30,7 +29,6 @@ function renderAdvAdventures() {
   const completed = all.filter(a => a.status === "done");
   const pending = all.filter(a => a.status === "pending" && a.kind !== "coupon");
   const coupons = all.filter(a => a.kind === "coupon" && a.status === "pending");
-  const shown = all.filter(a => adventureFilter==="all" || (adventureFilter==="experience"&&a.kind==="experience"&&a.status==="pending") || (adventureFilter==="passport"&&a.status==="done") || (["surprise","coupon"].includes(adventureFilter)&&a.kind===adventureFilter));
   const card = a => {
     const own = a.created_by === user?.id;
     const secret = a.kind === "surprise" && adventureSecret(a);
@@ -61,17 +59,11 @@ function renderAdvAdventures() {
   return `<section class="bond adventureModule">
     <div class="bondHero"><div class="bondHeroHeart">🧭</div><small>COLECCIONEMOS MOMENTOS</small><h2>Nuestras aventuras</h2><p>Un mundo de primeras veces, pequeñas locuras y recuerdos juntos.</p></div>
     <div class="adventureStats"><div><strong>${pending.length}</strong><span>por vivir</span></div><div><strong>${completed.length}</strong><span>sellos del pasaporte</span></div><div><strong>${coupons.length}</strong><span>cupones activos</span></div></div>
-    <div class="advCard"><div class="adventureFilters">${[["all","Todo"],["discover","🎡 Descubrir"],["experience","🗺️ Por vivir"],["surprise","🎁 Sorpresas"],["coupon","🎟️ Cupones"],["passport","🏆 Pasaporte"]].map(([k,v])=>`<button class="btn ${adventureFilter===k?"primary":""}" aria-pressed="${adventureFilter===k}" onclick="setAdventureFilter('${k}')">${v}</button>`).join("")}</div></div>
-    ${["all","discover"].includes(adventureFilter)?`<div class="advCard adventureRoulette"><h3>🎡 Ruleta de citas</h3><p>¿No saben qué hacer? Dejen que el azar elija su próxima aventura.</p><div class="adventureWheel" aria-hidden="true"><span>♡</span></div><div id="adventureChoice" aria-live="polite">${adventureChoice ? esc(adventureChoice.title) : "¡Giren para descubrir una cita!"}</div><div class="adventureActions"><button class="btn primary" onclick="spinAdventure()">Girar ruleta 🎡</button><button class="btn" id="adventureSaveChoice" onclick="saveAdventureChoice()" ${adventureChoice&&!adventureChoice.id?"":"disabled"}>Guardar experiencia</button><button class="btn" id="adventureScheduleChoice" onclick="scheduleAdventureChoice()" ${adventureChoice?"":"disabled"}>Agendar cita</button></div></div>${renderAdventureIdeas()}`:""}
+    <div class="advCard adventureRoulette"><h3>🎡 Ruleta de citas</h3><p>¿No saben qué hacer? Dejen que el azar elija su próxima aventura.</p><div class="adventureWheel" aria-hidden="true"><span>♡</span></div><div id="adventureChoice" aria-live="polite">${adventureChoice ? esc(adventureChoice.title) : "¡Giren para descubrir una cita!"}</div><div class="adventureActions"><button class="btn primary" onclick="spinAdventure()">Girar ruleta 🎡</button><button class="btn" id="adventureSaveChoice" onclick="saveAdventureChoice()" ${adventureChoice&&!adventureChoice.id?"":"disabled"}>Guardar experiencia</button><button class="btn" id="adventureScheduleChoice" onclick="scheduleAdventureChoice()" ${adventureChoice?"":"disabled"}>Agendar cita</button></div></div>${renderAdventureIdeas()}
     <div class="adventureCreate"><button class="bondGesture" onclick="openAdventureForm('experience')"><span>🗺️</span><strong>Nueva experiencia</strong><small>Una lista para los dos</small></button><button class="bondGesture" onclick="openAdventureForm('surprise')"><span>🎁</span><strong>Plan sorpresa</strong><small>Detalles secretos</small></button><button class="bondGesture" onclick="openAdventureForm('coupon')"><span>🎟️</span><strong>Cupón de amor</strong><small>Regala un detalle</small></button></div>
-    ${["all","passport"].includes(adventureFilter)?`<div class="advCard"><h3>🏆 Pasaporte de pareja</h3><p>Cada aventura vivida deja un sello en su historia.</p><div class="adventureStamps">${completed.map(a=>`<div class="adventureStamp"><span>${adventureCategories[a.category]?.[0] || "✨"}</span><strong>${esc(adventureTitle(a))}</strong><small>${adventureMemory(a)?.memory_date ? esc(dateES(adventureMemory(a).memory_date)) : a.completed_at ? esc(new Date(a.completed_at).toLocaleDateString("es-CO",{timeZone:"America/Bogota"})) : ""}</small></div>`).join("") || '<div class="advEmpty">Su primer sello está esperando. ¡Vivan una aventura!</div>'}</div></div>`:""}
-    ${adventureFilter!=="discover"?`<div class="advCard"><h3>Nuestros planes y detalles</h3><div class="adventureList">${shown.map(card).join("")||'<div class="advEmpty">Aún no hay aventuras en esta lista.</div>'}</div></div>`:""}
+    <div class="advCard"><h3>🏆 Pasaporte de pareja</h3><p>Cada aventura vivida deja un sello en su historia.</p><div class="adventureStamps">${completed.map(a=>`<div class="adventureStamp"><span>${adventureCategories[a.category]?.[0] || "✨"}</span><strong>${esc(adventureTitle(a))}</strong><small>${adventureMemory(a)?.memory_date ? esc(dateES(adventureMemory(a).memory_date)) : a.completed_at ? esc(new Date(a.completed_at).toLocaleDateString("es-CO",{timeZone:"America/Bogota"})) : ""}</small></div>`).join("") || '<div class="advEmpty">Su primer sello está esperando. ¡Vivan una aventura!</div>'}</div></div>
+    <div class="advCard"><h3>Nuestros planes y detalles</h3><div class="adventureList">${all.map(card).join("")||'<div class="advEmpty">Aún no hay aventuras en esta lista.</div>'}</div></div>
   </section>`;
-}
-function setAdventureFilter(value) {
-  if(value==="games")return showAdvancedTab("juegos");
-  if (!["all","discover","experience","surprise","coupon","passport"].includes(value)) return;
-  adventureFilter=value; renderAdvanced();
 }
 function spinAdventure() {
   const pool = [
@@ -140,7 +132,6 @@ async function saveAdventure(kind) {
     const {data,error}=await sb.rpc("create_adventure",{p_couple_id:space,p_kind:kind,p_title:title,p_details:details,p_category:$("adv_adventure_category")?.value||"especial",p_date:$("adv_adventure_date")?.value||null});
     if(error) throw error;
     if(user?.id!==account||couple?.id!==space) return;
-    adventureFilter=kind==="surprise"?"surprise":kind==="coupon"?"coupon":"all";
     closeAdvModal(); await advLoadAll();
     showAppToast("¡Guardado con amor! ❤️");
     await createPartnerNotification({event_type:"adventure_created",title:kind==="surprise"?"🎁 Tu pareja prepara una sorpresa":kind==="coupon"?"🎟️ Tienes un cupón de amor":"🧭 Una nueva aventura los espera",body:"Descúbrela en Nuestras aventuras.",target_tab:"aventuras",target_id:data});

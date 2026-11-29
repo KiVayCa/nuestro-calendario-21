@@ -162,7 +162,6 @@ async function init() {
         adventureChoice = null;
         knowingCategory = "today";
         bondMoodHistoryOpen=false;bondMoodHistoryLimit=30;bondMoreMoodsOpen=false;
-        adventureFilter = "all";
         gameMode="menu";gameActiveId=null;gameSolo=null;
         extraSelected=null;
         dreamsGoalsView = "dreams";

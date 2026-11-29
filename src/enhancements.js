@@ -174,7 +174,6 @@ function navigateToItem(tab, id, date) {
   if ((tab === "aventuras" || tab === "juegos") && id) {
     const match=(advCache.gameMatches||[]).find(m=>m.id===id);
     if(match){tab="juegos";gameMode=match.kind;gameActiveId=id;gameSolo=null;}
-    else if(tab==="aventuras")adventureFilter="all";
   }
   showAdvancedTab(tab);
   if (tab === "calendar" && !id && /^\d{4}-\d{2}-\d{2}$/.test(date || "")) {

@@ -189,7 +189,14 @@ const wait = () => new Promise((r) => setTimeout(r, 400));
   await w.advLoadAll(["gameMatches","gamePrivate"]);
   for(const [kind,selector,count] of [["ludo",".ludoTile",40],["naval",".navalCell",50],["colors",".colorHand button",7],["checkers",".checkerCell",64],["snakes",".snakeTile",100],["hangman",".hangmanLetters button",26]]){w.gamePickMode(kind);assert.equal(w.document.querySelectorAll(selector).length,count,kind);}
   w.showAdvancedTab("aventuras");
-  w.setAdventureFilter("all");
+  assert.equal(w.document.querySelector('.adventureModule .adventureFilters'),null);
+  assert.ok(w.document.querySelector('.adventureModule .adventureRoulette'));
+  assert.ok(w.document.querySelector('.adventureModule .adventureCreate'));
+  assert.ok(w.document.querySelector('.adventureModule .adventureStamps'));
+  assert.ok(w.document.querySelector('.adventureModule .adventureList'));
+  w.showAdvancedTab('ideas');
+  assert.ok(w.document.querySelector('.adventureModule .adventureStamps'));
+  assert.ok(w.document.querySelector('.adventureModule .adventureList'));
   w.showTodayDailyQuestion();
   assert.equal(w.document.querySelectorAll("#knowingSection .knowingQuestion").length,1);
   const knowingKey=w.knowingToday().key;
@@ -407,6 +414,17 @@ const wait = () => new Promise((r) => setTimeout(r, 400));
   w.showAdvancedTab("aventuras");
   assert.match(w.document.querySelector('[data-advanced-id="adventure-memory"]').textContent,/Ver recuerdo/);
   assert.ok(w.document.querySelector('[data-advanced-id="adventure-memory"] img[data-memory-path]'));
+  w.__db.couple_adventures.push(
+    {id:'adventure-surprise-visible',couple_id:'pair',kind:'surprise',created_by:'user-two',title:'Sorpresa de prueba',category:'especial',status:'pending',adventure_secrets:{details:'Detalle secreto de prueba'},created_at:'2026-11-29T12:00:00Z'},
+    {id:'adventure-coupon-visible',couple_id:'pair',kind:'coupon',created_by:'user-one',title:'Cupón de prueba',category:'especial',status:'pending',created_at:'2026-11-29T12:00:00Z'}
+  );
+  await w.advLoadAll(['adventures']);
+  w.showAdvancedTab('ideas');
+  for(const id of ['adventure-memory','adventure-surprise-visible','adventure-coupon-visible'])assert.ok(w.document.querySelector(`.adventureList [data-advanced-id="${id}"]`),id);
+  assert.doesNotMatch(w.document.querySelector('.adventureModule').textContent,/Detalle secreto de prueba/);
+  w.navigateToItem('aventuras','adventure-coupon-visible');
+  assert.ok(w.document.querySelector('.adventureRoulette'));
+  assert.equal(w.document.querySelectorAll('.adventureModule > .advCard:last-child .adventureList [data-advanced-id]').length,3);
   w.showAdvancedTab("fe");
   w.openFaithLibrary();
   assert.equal(w.document.querySelectorAll(".faithLibraryItem").length,63);
