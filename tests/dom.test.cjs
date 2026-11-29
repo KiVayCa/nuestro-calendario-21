@@ -505,6 +505,19 @@ const wait = () => new Promise((r) => setTimeout(r, 400));
   w.__db.couple_future_projects[0].category='other';await w.advLoadAll(['futureProjects']);
   assert.equal(weddingNav.hidden,true);assert.ok(w.document.querySelector('.futureModule'));
   assert.equal(w.__db.couple_wedding.length,1);
+  w.__db.plans.push(
+    {id:'recap-done',couple_id:'pair',title:'Cena del resumen',plan_date:'2026-11-10',completed:true,category:'comida',note:'Una cena muy especial'},
+    {id:'recap-pending',couple_id:'pair',title:'Salida pendiente del resumen',plan_date:'2026-11-30',completed:false,category:'viaje'},
+    {id:'recap-cancelled',couple_id:'pair',title:'Plan cancelado del resumen',plan_date:'2026-11-19',completed:false,cancelled_occurrences:['2026-11-19'],category:'viaje'}
+  );
+  await w.loadPlans();await w.openMonthlyRecap('2026-11');
+  const recap=w.document.querySelector('.monthlyRecapDetails');
+  for(const id of ['recap-done','recap-pending','recap-cancelled','memory-one'])assert.ok(recap.querySelector(`[data-id="${id}"]`),id);
+  assert.match(recap.textContent,/Una cena muy especial/);
+  assert.ok(recap.querySelector('[data-id="memory-one"] img[data-memory-path]'));
+  assert.match(w.document.getElementById('monthlyGoalProgress').textContent,/Cambio neto del mes/);
+  await w.openMonthlyRecap('2026-10');assert.equal(w.document.querySelector('.monthlyRecapDetails [data-id="recap-done"]'),null);
+  w.closeAdvModal();
   assert.deepEqual(errors, []);
   console.log(
     "PASS DOM: integrated tabs and legacy routes, photo framing, dream savings, memory edit, plan and goal operations.",

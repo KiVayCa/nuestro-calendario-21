@@ -79,8 +79,7 @@ function goalProjection(goal, date = countdownToday()) {
   return `<div class="advMeta">Faltan ${money(remaining)}${suggestion}</div>`;
 }
 
-function monthlyRecapCard(showDetails = true) {
-  const month = countdownToday().slice(0, 7);
+function monthlyRecapCard(showDetails = true, month = countdownToday().slice(0, 7)) {
   const completed = analysisOccurrences(month).filter(
     (plan) => plan.completed && !plan.cancelled,
   );
@@ -103,25 +102,70 @@ function monthlyRecapCard(showDetails = true) {
   </section>`;
 }
 
-async function openMonthlyRecap() {
-  const month = countdownToday().slice(0, 7);
+function monthlyRecapItem(title, date, tab, id, options = {}) {
+  const meta = [date ? dateES(date) : "", options.meta, options.status].filter(Boolean).join(" · ");
+  return `<button type="button" class="storyEntry" data-recap-tab="${esc(tab)}" data-id="${esc(id)}" data-date="${esc(date || "")}" onclick="openMonthlyRecapItem(this)">
+    <div class="storyThumbWrap">${options.photo ? `<img class="storyThumb" data-memory-path="${esc(options.photo)}" alt="Foto de ${esc(title)}" loading="lazy" style="${photoFrameStyle(options)}">` : `<span class="storyThumb storyNoPhoto">${esc(options.icon || "♡")}</span>`}</div>
+    <div class="storyEntryContent"><small>${esc(meta)}</small><strong>${esc(title)}</strong>${options.description ? `<p>${esc(options.description)}</p>` : ""}<span class="storyOpenHint">Ver detalle ↗</span></div></button>`;
+}
+
+function openMonthlyRecapItem(button) {
+  closeAdvModal();
+  navigateToItem(button.dataset.recapTab, button.dataset.id, button.dataset.date);
+}
+
+function monthlyRecapSection(title, rows, empty) {
+  return `<section class="advCard monthlyRecapSection"><h3>${esc(title)} <span class="adventureBadge">${rows.length}</span></h3><div class="monthlyRecapList">${rows.join("") || `<p class="advEmpty">${esc(empty)}</p>`}</div></section>`;
+}
+
+function monthlyRecapDetails(month) {
+  const within = value => storyDate(value).startsWith(month);
+  const occurrences = analysisOccurrences(month);
+  const completed = occurrences.filter(p=>p.completed&&!p.cancelled);
+  const pending = occurrences.filter(p=>!p.completed&&!p.cancelled);
+  const cancelled = occurrences.filter(p=>p.cancelled);
+  const memories = (advCache.memories||[]).filter(m=>within(m.memory_date)).sort((a,b)=>b.memory_date.localeCompare(a.memory_date));
+  const planRow = p => monthlyRecapItem(p.title,p._occurrenceDate,"calendar",p.id,{icon:categoryIcon(p.category),meta:[p.category,p.plan_time?formatTime(p.plan_time):"",p.location].filter(Boolean).join(" · "),status:p.cancelled?"Cancelado":p.completed?"Completado":"Pendiente",description:p.note||""});
+  const end = new Date(analysisMonthOffset(month,1)+"-01T12:00:00Z");end.setUTCDate(0);
+  const dates = getImportantDateOccurrencesForRange(month+"-01",end.toISOString().slice(0,10)).sort((a,b)=>a.date.localeCompare(b.date));
+  const adventures = (advCache.adventures||[]).map(a=>({a,date:storyDate(a.status==="done"?adventureMemory(a)?.memory_date||a.completed_at||a.target_date||a.created_at:a.target_date||adventureMemory(a)?.memory_date||a.completed_at||a.created_at)})).filter(x=>within(x.date)).sort((a,b)=>a.date.localeCompare(b.date));
+  const milestones = collectStoryEntries().filter(e=>within(e.date)&&["dream","challenge","letter"].includes(e.kind));
+  const expenses = (advCache.expenses||[]).filter(e=>within(e.spent_on));
+  const sum = rows=>rows.reduce((total,e)=>total+Number(e.amount||0),0);
+  const income=sum(expenses.filter(e=>e.entry_type==="income")),spending=sum(expenses.filter(e=>e.entry_type!=="income"));
+  return `<div class="monthlyRecapDetails">
+    <div class="adventureStats monthlyRecapStats"><div><strong>${completed.length}</strong><span>planes realizados</span></div><div><strong>${pending.length}</strong><span>planes pendientes</span></div><div><strong>${memories.length}</strong><span>recuerdos</span></div></div>
+    ${monthlyRecapSection("✅ Planes realizados",completed.map(planRow),"Todavía no hay planes completados en este mes.")}
+    ${monthlyRecapSection("📸 Nuestros recuerdos",memories.map(m=>monthlyRecapItem(m.title,m.memory_date,"memories",m.id,{...m,photo:m.photo_url,icon:"📸",meta:[advCache.places.find(p=>p.id===m.place_id)?.name||m.location,m.category].filter(Boolean).join(" · "),description:m.description})),"Todavía no hay recuerdos en este mes.")}
+    ${monthlyRecapSection("🗓️ Planes pendientes",pending.map(planRow),"No hay planes pendientes en este mes.")}
+    ${cancelled.length?monthlyRecapSection("🚫 Planes cancelados",cancelled.map(planRow),""):""}
+    ${monthlyRecapSection("💕 Fechas especiales",dates.map(d=>monthlyRecapItem(d.title,d.date,"dates",d.id,{icon:"💕",meta:d.category})),"No hay fechas especiales este mes.")}
+    ${monthlyRecapSection("🧭 Nuestras aventuras",adventures.map(({a,date})=>monthlyRecapItem(adventureTitle(a),date,"aventuras",a.id,{icon:a.kind==="coupon"?"🎟️":a.kind==="surprise"?"🎁":"🧭",status:adventureStatus[a.status]||a.status,description:a.kind==="surprise"?"Los detalles de la sorpresa se conservan en Nuestras aventuras.":adventureDetails(a)})),"No se registraron aventuras este mes.")}
+    ${monthlyRecapSection("✨ Sueños, retos y cartas abiertas",milestones.map(e=>monthlyRecapItem(e.title,e.date,storyTypes[e.kind][2],e.id,{icon:storyTypes[e.kind][0],meta:storyTypes[e.kind][1],description:e.description})),"Todavía no hay hitos registrados en este mes.")}
+    <section class="advCard monthlyRecapSection"><h3>🧾 Presupuesto del mes</h3><p>Ingresos: <strong>${esc(money(income))}</strong> · Gastos: <strong>${esc(money(spending))}</strong></p><p>Saldo: <strong>${esc(money(income-spending))}</strong> · ${expenses.length} movimientos</p><div class="monthlyRecapList">${expenses.map(e=>`<div class="advItem"><div><strong>${esc(e.title)}</strong><div class="advMeta">${esc(dateES(e.spent_on))} · ${esc(e.category||"Otros")}</div></div><strong>${e.entry_type==="income"?"+":"−"}${esc(money(e.amount))}</strong></div>`).join("")||'<p class="advEmpty">No hay movimientos este mes.</p>'}</div><button class="btn" type="button" onclick="closeAdvModal();budgetSelectedMonth='${month}';showAdvancedTab('budget')">Ver presupuesto</button></section>
+    </div>`;
+}
+
+async function openMonthlyRecap(month = countdownToday().slice(0, 7)) {
+  if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(month)) return;
   const account = user?.id;
   const space = couple?.id;
   if (!space) return;
   openAdvModal(
     albumMonthLabel(month),
-    `${monthlyRecapCard(false)}
+    `<div class="monthlyRecapNav"><button class="btn" type="button" onclick="openMonthlyRecap('${analysisMonthOffset(month,-1)}')" aria-label="Mes anterior">‹</button><strong>${esc(albumMonthLabel(month))}</strong><button class="btn" type="button" onclick="openMonthlyRecap('${analysisMonthOffset(month,1)}')" aria-label="Mes siguiente">›</button></div>
+    ${monthlyRecapCard(false,month)}
+    ${monthlyRecapDetails(month)}
     <section class="advCard"><h3>Avance de las metas este mes</h3><div id="monthlyGoalProgress" aria-live="polite">Cargando…</div></section>`,
   );
   hydrateMemoryImages();
   const container = $("monthlyGoalProgress");
-  const { data, error } = await sb.rpc("monthly_goal_progress", {
-    p_couple: space,
-    p_start: month + "-01",
-  });
+  let data,error;
+  try {({data,error}=await sb.rpc("monthly_goal_progress",{p_couple:space,p_start:month+"-01"}));}
+  catch(e){error=e;}
   if (!container.isConnected || account !== user?.id || space !== couple?.id)
     return;
-  if (error) {
+  if (error || !Array.isArray(data)) {
     container.textContent = "No se pudo cargar el avance de las metas.";
     return;
   }

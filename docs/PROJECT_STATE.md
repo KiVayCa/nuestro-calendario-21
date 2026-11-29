@@ -677,6 +677,15 @@ ajustes adicionales antes de empezar la fase 15 Android.
 
 ## Próximas fases
 
+### Resumen mensual detallado · 29/11/2026
+
+El resumen de Inicio conserva la foto destacada y añade listas completas de
+planes realizados, pendientes y cancelados, recuerdos con fotos y ubicación,
+fechas especiales recurrentes, aventuras, hitos y cartas abiertas, movimientos
+de presupuesto y avance de metas. Navegación por mes y enlaces a registros
+originales. El detalle se muestra sin esperar la consulta de avance de metas;
+si esta falla, se informa sin ocultar las demás secciones. Sin nueva APK.
+
 ### Minimapa en Recuerdos · 29/11/2026
 
 El formulario de nuevo lugar ofrece mapa Leaflet, selección por toque,

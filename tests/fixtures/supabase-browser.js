@@ -157,6 +157,7 @@
   const client = {
     from: (table) => new Query(table),
     rpc: (name, args) => {
+      if (name === "monthly_goal_progress") return {data:[{goal_id:"goal-one",change:50}],error:null};
       if (name === "list_couple_letters") return new Query("love_letters").eq("couple_id", args.p_couple_id);
       if (name === "create_couple_capsule") {
         const id=crypto.randomUUID();
