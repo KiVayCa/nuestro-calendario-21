@@ -91,6 +91,7 @@ function openMemoryForm(isEdit = false) {
 }
 
 async function saveMemory() {
+  if(window.memoryPlaceReady && !window.memoryPlaceReady()) return;
   if (advancedEditState.key === "memories" && advancedEditState.id)
     return saveAdvancedEdit();
   const origin = document.getElementById("memoryOrigin");

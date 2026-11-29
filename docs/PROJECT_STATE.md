@@ -677,6 +677,18 @@ ajustes adicionales antes de empezar la fase 15 Android.
 
 ## Próximas fases
 
+### Recuerdos y matrimonio · 29/11/2026
+
+Al crear o editar un recuerdo (también desde una experiencia o plan), se puede
+crear un lugar desde el mismo formulario, con búsqueda, dirección, categoría,
+enlace y coordenadas opcionales. El lugar se guarda en la tabla existente y
+queda seleccionado sin reconstruir el formulario ni perder la foto. Nuestro
+matrimonio solo se muestra cuando existe un proyecto de categoría `marriage`,
+incluidos accesos rápidos, lista de módulos y enlace de Nuestro futuro. Al
+eliminar o cambiar la categoría del último proyecto, el módulo se oculta sin
+borrar los preparativos registrados. Sin cambios de esquema ni APK nueva.
+Validación: build y 60 pruebas web (flujo DOM de creación, edición y visibilidad).
+
 Fase 15 Android (en preparación): calendario nativo con festivos de Colombia
 y números de descanso según la paleta, agenda del día, tres botones de cariño
 con autorización por dispositivo desactivada inicialmente, envío idempotente y

@@ -52,6 +52,10 @@ const wait = () => new Promise((r) => setTimeout(r, 400));
     w.document.body.classList.contains("app-ready"),
     "app should finish setup",
   );
+  const weddingNav=w.document.querySelector('.advTab[onclick="showAdvancedTab(\'matrimonio\')"]');
+  assert.ok(weddingNav.hidden);
+  w.showAdvancedTab('matrimonio');assert.ok(w.document.querySelector('.futureModule'));
+  w.openAllModules();assert.equal(w.document.querySelector('#advModalBody [data-module="matrimonio"]'),null);w.closeAdvModal();
   for (const tab of [
     "home",
     "calendar",
@@ -257,6 +261,7 @@ const wait = () => new Promise((r) => setTimeout(r, 400));
   w.document.getElementById("adv_future_date").value="2028-04-21";
   w.document.getElementById("adv_future_goal").value="goal-one";
   await w.saveFutureProject("");
+  assert.equal(weddingNav.hidden,false);
   assert.equal(w.__db.couple_future_projects[0].goal_id,"goal-one");
   assert.equal(w.__db.couple_future_steps.length,5);
   await w.toggleFutureStep("future-step-0");
@@ -351,8 +356,19 @@ const wait = () => new Promise((r) => setTimeout(r, 400));
   w.openAdvancedEdit("memories", "memory-one");
   assert.equal(w.document.getElementById("adv_title").value, "Viaje de prueba");
   w.document.getElementById("adv_title").value = "Recuerdo editado";
+  const originalPhotoInput=w.document.getElementById('adv_photo');
+  w.toggleMemoryPlace();
+  assert.equal(w.document.getElementById('memoryPlaceSave').getAttribute('onclick'),'saveMemoryPlace()');
+  w.document.getElementById('adv_memory_place_title').value='Lugar creado desde recuerdos';
+  w.document.getElementById('adv_memory_place_address').value='Ibagué';
+  await w.saveMemoryPlace();
+  const inlinePlace=w.__db.places.find(p=>p.name==='Lugar creado desde recuerdos');
+  assert.ok(inlinePlace);assert.equal(w.document.getElementById('adv_place_id').value,inlinePlace.id);
+  assert.equal(w.document.getElementById('adv_title').value,'Recuerdo editado');
+  assert.equal(w.document.getElementById('adv_photo'),originalPhotoInput);
   await w.saveAdvancedEdit();
   assert.ok(w.__db.memories.some((m) => m.title === "Recuerdo editado"));
+  assert.equal(w.__db.memories.find(m=>m.id==='memory-one').place_id,inlinePlace.id);
   await w.openPhotoFrame("memory",w.__db.memories.find(m=>m.id==="memory-one"));
   w.changePhotoFrame("x",20);
   w.changePhotoFrame("zoom",1.5);
@@ -451,6 +467,16 @@ const wait = () => new Promise((r) => setTimeout(r, 400));
   w.showAdvancedTab("home");
   assert.match(w.document.querySelector(".homeWelcome h2").textContent,/Nuestro lugar <3/);
   assert.match(w.document.querySelector(".homeWelcome p").textContent,/Nuestro futuro juntos/);
+  w.showAdvancedTab('memories');w.openMemoryForm();
+  w.document.getElementById('adv_title').value='Recuerdo con lugar nuevo';
+  w.toggleMemoryPlace();w.document.getElementById('adv_memory_place_title').value='Café nuevo';
+  await w.saveMemoryPlace();const newPlaceId=w.document.getElementById('adv_place_id').value;
+  assert.ok(newPlaceId);await w.saveMemory();
+  assert.equal(w.__db.memories.find(m=>m.title==='Recuerdo con lugar nuevo').place_id,newPlaceId);
+  w.showAdvancedTab('matrimonio');assert.ok(w.document.querySelector('.weddingModule'));
+  w.__db.couple_future_projects[0].category='other';await w.advLoadAll(['futureProjects']);
+  assert.equal(weddingNav.hidden,true);assert.ok(w.document.querySelector('.futureModule'));
+  assert.equal(w.__db.couple_wedding.length,1);
   assert.deepEqual(errors, []);
   console.log(
     "PASS DOM: integrated tabs and legacy routes, photo framing, dream savings, memory edit, plan and goal operations.",

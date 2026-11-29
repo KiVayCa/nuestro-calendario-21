@@ -688,6 +688,7 @@ function openAdvancedEdit(key, id) {
 async function saveAdvancedEdit() {
   const { key, id } = advancedEditState;
   if (!key || !id) return;
+  if (key === "memories" && window.memoryPlaceReady && !window.memoryPlaceReady()) return;
   if (key === "dates" && !validateImportantDateForm()) return;
   let patch = {};
   let letterAudio;

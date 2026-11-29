@@ -410,7 +410,7 @@ async function savePlace() {
 }
 
 function prepareEditButton() {
-  const b = $("#advModalBody .btn.primary");
+  const b = $("#advModalBody .btn.primary:not(#memoryPlaceSave)");
   if (b) {
     b.textContent = "Guardar cambios ❤️";
     b.setAttribute("onclick", "saveAdvancedEdit()");

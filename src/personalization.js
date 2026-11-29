@@ -6,6 +6,7 @@ const personalModules={
   analysis:"📊 Análisis",achievements:"🏆 Logros",private:"🔐 Privado",settings:"⚙️ Configuración"
 };
 const personalRequired=new Set(["home","calendar","settings"]);
+function moduleAvailable(key){return key!=="matrimonio" || (advCache.futureProjects||[]).some(p=>p.category==="marriage");}
 const personalSections={stats:"Contadores",next:"Próximo plan",recap:"Resumen del mes",countdown:"Cuenta regresiva",week:"Próximos siete días",question:"Pregunta diaria",summary:"Resumen de sueños, cartas, retos y metas"};
 let personalDraft=null, personalBusy=false;
 function cleanPersonalList(list,choices){
@@ -34,7 +35,7 @@ function applyPersonalNav(){
   const items=new Map([...nav.querySelectorAll(".advTab")].map(b=>[b.getAttribute("onclick")?.match(/showAdvancedTab\('([^']+)'\)/)?.[1],b]));
   const ordered=prefs.module_order.map(k=>items.get(k)).filter(Boolean);
   if(ordered.some((b,i)=>nav.children[i]!==b))ordered.forEach(b=>nav.append(b));
-  for(const [key,b] of items)b.hidden=prefs.hidden_modules.includes(key)&&advancedTab!==key;
+  for(const [key,b] of items)b.hidden=!moduleAvailable(key)||(prefs.hidden_modules.includes(key)&&advancedTab!==key);
 }
 function applyPersonalPreferences(){
   const prefs=currentPersonalPreferences();
@@ -47,12 +48,12 @@ function personalSection(key){return currentPersonalPreferences().home_sections.
 function personalSectionAttr(key){return personalSection(key)?"":"hidden";}
 function personalHomeBlock(key,html){return personalSection(key)?html:"";}
 function personalHomeShortcuts(){
-  const shortcuts=currentPersonalPreferences().shortcuts;
+  const shortcuts=currentPersonalPreferences().shortcuts.filter(moduleAvailable);
   return shortcuts.length?`<div class="advCard personalShortcuts"><div class="personalShortcutsHeading"><h3>⭐ Mis accesos rápidos</h3><button class="btn" onclick="openPersonalization()">Editar</button></div><div class="personalShortcutGrid">${shortcuts.map(k=>`<button class="bondGesture" data-module="${k}" onclick="showAdvancedTab(this.dataset.module)">${esc(personalModules[k])}</button>`).join("")}</div></div>`:"";
 }
 function openAllModules(){
   const prefs=currentPersonalPreferences();
-  openAdvModal("Todos los módulos",`<p class="advMeta">Puedes abrir cualquier módulo, aunque lo hayas ocultado de la barra.</p><div class="personalShortcutGrid">${prefs.module_order.map(k=>`<button class="btn" data-module="${k}" onclick="closeAdvModal();showAdvancedTab(this.dataset.module)">${esc(personalModules[k])}</button>`).join("")}</div><div class="settingsActions"><button class="btn primary" onclick="openPersonalization()">Personalizar mi navegación</button></div>`);
+  openAdvModal("Todos los módulos",`<p class="advMeta">Puedes abrir cualquier módulo disponible, aunque lo hayas ocultado de la barra.</p><div class="personalShortcutGrid">${prefs.module_order.filter(moduleAvailable).map(k=>`<button class="btn" data-module="${k}" onclick="closeAdvModal();showAdvancedTab(this.dataset.module)">${esc(personalModules[k])}</button>`).join("")}</div><div class="settingsActions"><button class="btn primary" onclick="openPersonalization()">Personalizar mi navegación</button></div>`);
 }
 function renderPersonalizationCard(){
   return `<div class="settingsCard"><h3>✨ Personalización avanzada</h3><p>Tu organización de módulos, accesos rápidos, tamaño de texto y vista de Inicio se guardan en tu cuenta. Los temas y las fotos siguen siendo compartidos.</p><div class="settingsActions"><button class="btn primary" onclick="openPersonalization()">Personalizar mi app</button><button class="btn" onclick="openAllModules()">Todos los módulos</button></div></div><div class="settingsCard"><h3>💞 Nuestra portada</h3><p>Una frase y un título para los dos, sobre su foto de Inicio.</p><button class="btn primary" onclick="openSharedCover()">Editar portada compartida</button></div>`;
@@ -69,11 +70,12 @@ function openPersonalization(reset=false){
 }
 function renderPersonalModuleList(){
   if(!personalDraft||!$("personalModuleList"))return;
-  $("personalModuleList").innerHTML=personalDraft.module_order.map((k,i)=>`<div class="personalModuleRow"><strong>${esc(personalModules[k])}</strong><div class="personalModuleControls"><label><input type="checkbox" data-module="${k}" ${personalDraft.hidden_modules.includes(k)?"":"checked"} ${personalRequired.has(k)?"disabled":""} onchange="changePersonalVisibility(this)"> Mostrar</label><label><input type="checkbox" data-module="${k}" ${personalDraft.shortcuts.includes(k)?"checked":""} ${["home","settings"].includes(k)?"disabled":""} onchange="changePersonalShortcut(this)"> ⭐</label><button class="btn" type="button" data-module="${k}" onclick="movePersonalModule(this.dataset.module,-1)" ${i===0?"disabled":""} aria-label="Subir ${esc(personalModules[k])}">↑</button><button class="btn" type="button" data-module="${k}" onclick="movePersonalModule(this.dataset.module,1)" ${i===personalDraft.module_order.length-1?"disabled":""} aria-label="Bajar ${esc(personalModules[k])}">↓</button></div></div>`).join("");
+  const availableOrder=personalDraft.module_order.filter(moduleAvailable);
+  $("personalModuleList").innerHTML=availableOrder.map((k,i)=>`<div class="personalModuleRow"><strong>${esc(personalModules[k])}</strong><div class="personalModuleControls"><label><input type="checkbox" data-module="${k}" ${personalDraft.hidden_modules.includes(k)?"":"checked"} ${personalRequired.has(k)?"disabled":""} onchange="changePersonalVisibility(this)"> Mostrar</label><label><input type="checkbox" data-module="${k}" ${personalDraft.shortcuts.includes(k)?"checked":""} ${["home","settings"].includes(k)?"disabled":""} onchange="changePersonalShortcut(this)"> ⭐</label><button class="btn" type="button" data-module="${k}" onclick="movePersonalModule(this.dataset.module,-1)" ${i===0?"disabled":""} aria-label="Subir ${esc(personalModules[k])}">↑</button><button class="btn" type="button" data-module="${k}" onclick="movePersonalModule(this.dataset.module,1)" ${i===availableOrder.length-1?"disabled":""} aria-label="Bajar ${esc(personalModules[k])}">↓</button></div></div>`).join("");
 }
 function movePersonalModule(k,delta){
   if(!personalDraft)return;
-  const order=personalDraft.module_order,i=order.indexOf(k),j=i+delta;
+  const order=personalDraft.module_order,available=order.filter(moduleAvailable),i=order.indexOf(k),j=order.indexOf(available[available.indexOf(k)+delta]);
   if(i<0||j<0||j>=order.length)return;
   [order[i],order[j]]=[order[j],order[i]];renderPersonalModuleList();
 }

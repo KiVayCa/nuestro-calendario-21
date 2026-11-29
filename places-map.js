@@ -425,6 +425,11 @@
         setField("adv_latitude", lat);
         setField("adv_longitude", lon);
       }, 0);
+    } else if (mode === "memory") {
+      setField("adv_memory_place_title", name);
+      setField("adv_memory_place_address", address);
+      setField("adv_memory_place_latitude", lat);
+      setField("adv_memory_place_longitude", lon);
     } else {
       setField("adv_title", name);
       setField("adv_address", address);
@@ -432,7 +437,7 @@
       setField("adv_longitude", lon);
     }
     const target = document.getElementById(
-      mode === "map" ? "placeSearchResults" : "adv_place_search_results",
+      mode === "map" ? "placeSearchResults" : mode === "memory" ? "memoryPlaceResults" : "adv_place_search_results",
     );
     if (target) target.innerHTML = "";
   }
@@ -538,12 +543,56 @@
     await advLoadAll();
   }
   window.savePlace = savePlace;
-  function injectPlaceSelector() {
+  function memoryPlacePanel() {
+    return '<button type="button" class="btn" id="memoryPlaceToggle" aria-expanded="false" onclick="toggleMemoryPlace()">＋ Crear lugar aquí mismo</button>' +
+      '<section id="memoryPlaceDraft" class="advCard memoryPlaceDraft" hidden><h3>📍 Nuevo lugar</h3><p class="advMeta">Se guardará en Lugares y quedará seleccionado en este recuerdo.</p>' +
+      '<div class="field"><label>Buscar sitio o dirección</label><div class="memoryPlaceSearch"><input id="memoryPlaceQuery" type="search" placeholder="Nombre y ciudad"><button type="button" class="btn" onclick="searchMemoryPlace()">Buscar</button></div><div id="memoryPlaceResults" class="placeSearchResults"></div></div>' +
+      input("memory_place_title","Nombre del lugar")+input("memory_place_address","Dirección (opcional)")+
+      select("memory_place_category","Categoría",[["especial","Especial"],["cita","Cita"],["viaje","Viaje"],["restaurante","Restaurante"],["hogar","Hogar"]])+
+      input("memory_place_google_maps_url","Enlace de Google Maps (opcional)","url")+
+      '<div class="advFormGrid">'+input("memory_place_latitude","Latitud (opcional)","number",'step="any"')+input("memory_place_longitude","Longitud (opcional)","number",'step="any"')+'</div>'+
+      '<div class="memoryPlaceSearch"><button type="button" class="btn" onclick="toggleMemoryPlace(false)">Cancelar lugar</button><button type="button" class="btn primary" id="memoryPlaceSave" onclick="saveMemoryPlace()">Guardar y vincular 📍</button></div></section>';
+  }
+  window.toggleMemoryPlace = function(force) {
+    const panel=$("memoryPlaceDraft"), button=$("memoryPlaceToggle");
+    if(!panel||$("memoryPlaceSave")?.disabled)return;
+    panel.hidden=force===false?true:!panel.hidden;
+    button.setAttribute("aria-expanded",String(!panel.hidden));
+  };
+  window.searchMemoryPlace = function(){runPlaceSearch($("memoryPlaceQuery")?.value,"memoryPlaceResults","memory");};
+  window.memoryPlaceReady = function(){
+    if($("memoryPlaceDraft")&&!$("memoryPlaceDraft").hidden){appAlert("Guarda y vincula el nuevo lugar o cancélalo antes de guardar el recuerdo.");return false;}return true;
+  };
+  window.saveMemoryPlace = async function(){
+    const panel=$("memoryPlaceDraft"),button=$("memoryPlaceSave"),selector=$("adv_place_id");
+    if(!panel||panel.hidden||!button||button.disabled||!selector||!user||!couple)return;
+    const value=id=>$("adv_memory_place_"+id).value.trim();
+    const name=value("title"),address=value("address"),lat=value("latitude"),lon=value("longitude"),url=value("google_maps_url");
+    if(!name)return appAlert("Escribe el nombre del lugar.");
+    if((lat!=="")!==(lon!=="")||(lat!==""&&(!Number.isFinite(Number(lat))||Math.abs(Number(lat))>90||!Number.isFinite(Number(lon))||Math.abs(Number(lon))>180)))return appAlert("Revisa las coordenadas o deja ambos campos vacíos.");
+    if(url&&!/^https?:\/\//i.test(url))return appAlert("Introduce un enlace válido de Google Maps.");
+    const account=user.id,space=couple.id;
+    button.disabled=true;
+    try{
+      const {data,error}=await sb.from("places").insert({couple_id:space,created_by:account,name,address,description:"",visit_date:$("adv_memory_date")?.value||null,latitude:lat===""?null:Number(lat),longitude:lon===""?null:Number(lon),google_maps_url:url||null,category:value("category")}).select().single();
+      if(error||!data?.id)throw error||new Error("No se recibió el lugar guardado");
+      if(user?.id!==account||couple?.id!==space)return;
+      advCache.places=[data,...(advCache.places||[]).filter(p=>p.id!==data.id)];
+      if(!panel.isConnected||$("memoryPlaceDraft")!==panel||$("adv_place_id")!==selector)return;
+      const option=document.createElement("option");option.value=data.id;option.textContent=data.name+(data.address?" — "+data.address:"");selector.append(option);selector.value=data.id;
+      panel.hidden=true;$("memoryPlaceToggle").setAttribute("aria-expanded","false");
+      ["title","address","latitude","longitude","google_maps_url"].forEach(k=>setField("adv_memory_place_"+k,""));
+      $("memoryPlaceQuery").value="";$("memoryPlaceResults").replaceChildren();
+      showAppToast("Lugar guardado y vinculado al recuerdo. 📍");
+    }catch(error){if(panel.isConnected&&user?.id===account&&couple?.id===space)appAlert("No se pudo guardar el lugar: "+(error.message||"Inténtalo de nuevo."));}
+    finally{button.disabled=false;}
+  };
+  function injectPlaceSelector(memory = false) {
     const form = document.querySelector("#advModalBody .advForm");
     if (!form || document.getElementById("adv_place_id")) return;
     form.insertAdjacentHTML(
       "beforeend",
-      placeSelectField("place_id", "Vincular con un lugar del mapa"),
+      placeSelectField("place_id", "Vincular con un lugar del mapa") + (memory ? memoryPlacePanel() : ""),
     );
   }
   [
@@ -559,7 +608,7 @@
     if (typeof original !== "function") return;
     window[name] = function (isEdit) {
       original(isEdit);
-      injectPlaceSelector();
+      injectPlaceSelector(name === "openMemoryForm");
     };
   });
   const originalOpenAdvancedEdit = window.openAdvancedEdit;

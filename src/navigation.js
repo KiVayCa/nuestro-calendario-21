@@ -1,5 +1,6 @@
 function showAdvancedTab(tab, options = {}) {
   if (!validAdvancedTabs.has(tab)) tab = "home";
+  if (!moduleAvailable(tab)) tab = "futuro";
   if(tab==="ideas"){adventureFilter="discover";tab="aventuras";}
   if(tab==="goals"){dreamsGoalsView="savings";tab="dreams";}
   else if(tab==="dreams"&&!options.keepSection)dreamsGoalsView="dreams";
@@ -95,7 +96,7 @@ function renderAdvanced({ preserveInputs = false } = {}) {
     juegos: renderGamesModule,
     fe: renderAdvFaith,
     futuro: renderAdvFuture,
-    matrimonio: renderWedding,
+    matrimonio: moduleAvailable("matrimonio") ? renderWedding : renderAdvFuture,
     home: renderAdvHome,
     story: renderAdvStory,
     libro: renderLifeBook,

@@ -43,6 +43,10 @@ async function loadAdvancedData(keys = Object.keys(advTables)) {
     }
   }
   if (requested.includes("personalPrefs")) applyPersonalPreferences();
+  if (requested.includes("futureProjects")) {
+    applyPersonalNav();
+    if (advancedTab === "matrimonio" && !moduleAvailable("matrimonio")) showAdvancedTab("futuro", { skipScroll: true });
+  }
   setConnectionStatus(
     results.some((result) => result.error)
       ? "No pudimos actualizar todo. Conservamos la última información disponible."
