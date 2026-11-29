@@ -1,0 +1,11 @@
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut android:shortcutId="calendar" android:enabled="true" android:icon="@mipmap/ic_launcher" android:shortcutShortLabel="@string/shortcut_calendar">
+        <intent android:action="android.intent.action.VIEW" android:targetPackage="co.calendario21.app" android:targetClass="co.calendario21.app.MainActivity" android:data="https://nuestrocalendario21.vercel.app/?tab=calendar" />
+    </shortcut>
+    <shortcut android:shortcutId="bond" android:enabled="true" android:icon="@mipmap/ic_launcher" android:shortcutShortLabel="@string/shortcut_bond">
+        <intent android:action="android.intent.action.VIEW" android:targetPackage="co.calendario21.app" android:targetClass="co.calendario21.app.MainActivity" android:data="https://nuestrocalendario21.vercel.app/?tab=vinculo" />
+    </shortcut>
+    <shortcut android:shortcutId="memories" android:enabled="true" android:icon="@mipmap/ic_launcher" android:shortcutShortLabel="@string/shortcut_memories">
+        <intent android:action="android.intent.action.VIEW" android:targetPackage="co.calendario21.app" android:targetClass="co.calendario21.app.MainActivity" android:data="https://nuestrocalendario21.vercel.app/?tab=memories" />
+    </shortcut>
+</shortcuts>

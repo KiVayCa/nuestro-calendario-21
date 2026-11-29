@@ -89,6 +89,16 @@ final class WidgetRenderer {
       bond.setInt(R.id.widget_root, "setBackgroundResource", WidgetThemeResources.background(colors.name));
       bond.setTextColor(R.id.bond_widget_label, colors.ink);
       bond.setTextColor(R.id.bond_widget_title, colors.ink);
+      int[] buttons = {R.id.bond_heart, R.id.bond_hug, R.id.bond_thinking};
+      String[] gestures = {"heart", "hug", "thinking"};
+      for (int i = 0; i < buttons.length; i++) {
+        bond.setTextColor(buttons[i], colors.ink);
+        Intent gesture = new Intent(c, BondWidget.class).setAction(BondWidget.SEND)
+            .setData(Uri.parse("calendario21://gesture/" + id + "/" + gestures[i]))
+            .putExtra("kind", gestures[i]);
+        bond.setOnClickPendingIntent(buttons[i], PendingIntent.getBroadcast(c, id, gesture, FLAGS));
+      }
+      bond.setTextViewText(R.id.bond_widget_label, c.getSharedPreferences("appearance",0).getString("bond_status", "Toca un detalle ♡"));
       bond.setOnClickPendingIntent(R.id.widget_root, open(c, id, "https://nuestrocalendario21.vercel.app/?tab=vinculo"));
       return bond;
     }
@@ -395,7 +405,7 @@ final class WidgetRenderer {
     for (String day : new String[] {"L", "M", "X", "J", "V", "S", "D"}) {
       RemoteViews cell = new RemoteViews(c.getPackageName(), R.layout.calendar_header_day);
       cell.setTextViewText(R.id.calendar_day, day);
-      cell.setTextColor(R.id.calendar_day, palette.ink);
+      cell.setTextColor(R.id.calendar_day, day.equals("D") ? palette.restInk() : palette.ink);
       header.addView(R.id.calendar_row, cell);
     }
     views.addView(R.id.calendar_grid, header);
@@ -416,16 +426,18 @@ final class WidgetRenderer {
         LocalDate day = first.plusDays(row * 7L + col);
         boolean inMonth = YearMonth.from(day).equals(month);
         List<WidgetDates.CalendarEntry> entries = WidgetDates.eventsOn(plans, dates, day);
+        List<String> holidays = WidgetHolidays.names(day);
+        boolean rest = day.getDayOfWeek() == DayOfWeek.SUNDAY || !holidays.isEmpty();
         if (inMonth && !entries.isEmpty()) marked++;
         RemoteViews cell = new RemoteViews(c.getPackageName(), R.layout.calendar_day);
         cell.setTextViewText(R.id.calendar_day, "" + day.getDayOfMonth());
-        cell.setTextColor(R.id.calendar_day, inMonth ? palette.ink : palette.muted);
+        cell.setTextColor(R.id.calendar_day, inMonth ? (rest ? palette.restInk() : palette.ink) : palette.muted);
         cell.setContentDescription(
             R.id.calendar_cell,
             day.format(DateTimeFormatter.ofPattern("d 'de' MMMM yyyy", ES))
                 + ", "
                 + entries.size()
-                + " eventos");
+                + " eventos" + (holidays.isEmpty() ? (rest ? " · Domingo" : "") : " · " + String.join(" · ", holidays)));
         if (day.equals(today) || day.equals(selected))
           cell.setInt(
               R.id.calendar_cell,
@@ -439,6 +451,14 @@ final class WidgetRenderer {
                 .putExtra("day", day.toString());
         cell.setOnClickPendingIntent(
             R.id.calendar_cell, PendingIntent.getBroadcast(c, widgetId, select, FLAGS));
+        if (!holidays.isEmpty()) {
+          RemoteViews holiday = new RemoteViews(c.getPackageName(), R.layout.calendar_event);
+          holiday.setTextViewText(R.id.calendar_event, String.join(" · ", holidays));
+          holiday.setTextColor(R.id.calendar_event, palette.restInk());
+          holiday.setContentDescription(R.id.calendar_event, String.join(" · ", holidays));
+          holiday.setOnClickPendingIntent(R.id.calendar_event, PendingIntent.getBroadcast(c, widgetId, select, FLAGS));
+          cell.addView(R.id.calendar_events, holiday);
+        }
         for (int i = 0; i < Math.min(entries.size(), maxEvents); i++) {
           WidgetDates.CalendarEntry entry = entries.get(i);
           RemoteViews chip = new RemoteViews(c.getPackageName(), R.layout.calendar_event);
@@ -471,6 +491,8 @@ final class WidgetRenderer {
     List<WidgetDates.CalendarEntry> agenda = WidgetDates.eventsOn(plans, dates, selected);
     StringBuilder summary =
         new StringBuilder(selected.format(DateTimeFormatter.ofPattern("EEE d", ES))).append(" · ");
+    List<String> holidays = WidgetHolidays.names(selected);
+    if (!holidays.isEmpty()) summary.append(String.join(" · ", holidays)).append(" · ");
     if (agenda.isEmpty()) summary.append("Sin planes para este día");
     for (int i = 0; i < agenda.size(); i++) {
       if (i > 0) summary.append(" · ");

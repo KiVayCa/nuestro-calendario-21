@@ -677,6 +677,15 @@ ajustes adicionales antes de empezar la fase 15 Android.
 
 ## Próximas fases
 
+Fase 15 Android (en preparación): calendario nativo con festivos de Colombia
+y números de descanso según la paleta, agenda del día, tres botones de cariño
+con autorización por dispositivo desactivada inicialmente, envío idempotente y
+aviso registrado en la bandeja de la pareja; accesos directos de Android,
+canales de notificación por módulo y agrupación de refrescos. 58 pruebas web
+aprobadas y prueba SQL transaccional aprobada en TEST. APK candidata v16;
+pendiente compilación firmada, publicación, aceptación en equipos físicos,
+push de cariño, mejoras adicionales de offline, Spotify y nuevos widgets.
+
 9 Juegos de pareja; 10 Cápsulas del tiempo; 11 Nuestra banda sonora;
 12 Nuestro matrimonio; 13 Recuerdos inteligentes; 14 Libro de nuestra vida;
 15 Experiencia Android. **Antes de iniciar fase 15, recordar a Nicolás que

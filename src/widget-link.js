@@ -109,7 +109,7 @@ async function openWidgetDevices() {
   if (!account) return;
   const { data, error } = await sb
     .from("widget_devices")
-    .select("id,created_at,expires_at,last_seen_at")
+    .select("id,created_at,expires_at,last_seen_at,gestures_enabled")
     .eq("user_id", account)
     .order("created_at", { ascending: false });
   if (!node?.isConnected || account !== user?.id) return;
@@ -122,10 +122,22 @@ async function openWidgetDevices() {
     ? data
         .map(
           (device) =>
-            `<div class="advItem"><div><b>Widgets Android</b><p>Vinculado: ${esc(new Date(device.created_at).toLocaleString("es-CO"))}</p><p class="advMeta">Última sincronización: ${device.last_seen_at ? esc(new Date(device.last_seen_at).toLocaleString("es-CO")) : "pendiente"}. Permiso hasta ${esc(new Date(device.expires_at).toLocaleDateString("es-CO"))}.</p></div><button class="btn danger" type="button" data-device="${esc(device.id)}" onclick="revokeWidgetDevice(this)">Desvincular</button></div>`,
+            `<div class="advItem"><div><b>Widgets Android</b><p>Vinculado: ${esc(new Date(device.created_at).toLocaleString("es-CO"))}</p><p class="advMeta">Última sincronización: ${device.last_seen_at ? esc(new Date(device.last_seen_at).toLocaleString("es-CO")) : "pendiente"}. Permiso hasta ${esc(new Date(device.expires_at).toLocaleDateString("es-CO"))}.</p><p>Enviar corazón, abrazo y pienso en ti desde Inicio: ${device.gestures_enabled ? "permitido" : "desactivado"}.</p><button class="btn" type="button" data-device="${esc(device.id)}" data-enabled="${device.gestures_enabled ? "true" : "false"}" onclick="toggleWidgetGestures(this)">${device.gestures_enabled ? "Desactivar cariño" : "Permitir enviar cariño"}</button></div><button class="btn danger" type="button" data-device="${esc(device.id)}" onclick="revokeWidgetDevice(this)">Desvincular</button></div>`,
         )
         .join("")
     : "<p>No hay permisos de widgets vinculados con esta cuenta. Las conexiones antiguas con correo se desconectan desde ⚙ en el propio widget.</p>";
+}
+
+async function toggleWidgetGestures(button) {
+  const account = user?.id, id = button?.dataset.device;
+  if (!account || !id || button.disabled) return;
+  const enabled = button.dataset.enabled !== "true";
+  button.disabled = true;
+  const {error} = await sb.from("widget_devices").update({gestures_enabled:enabled}).eq("id",id).eq("user_id",account);
+  if (user?.id !== account) return;
+  if (error) { button.disabled=false; return appAlert("No pudimos actualizar el permiso."); }
+  await openWidgetDevices();
+  showAppToast(enabled ? "Ya puedes enviar cariño desde ese widget." : "Permiso desactivado.");
 }
 
 async function revokeWidgetDevice(button) {

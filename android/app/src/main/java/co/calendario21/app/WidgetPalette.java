@@ -39,4 +39,14 @@ final class WidgetPalette {
       throw new IllegalArgumentException("Invalid theme color");
     return (int) (0xff000000L | Long.parseLong(value.substring(1), 16));
   }
+
+  int restInk() {
+    boolean dark = name.equals("night") || name.equals("midnight") || name.equals("charcoal");
+    double weight = dark ? .75 : .70;
+    int base = dark ? 255 : 0;
+    int r = (int)Math.round(((accent >> 16) & 255)*weight + base*(1-weight));
+    int g = (int)Math.round(((accent >> 8) & 255)*weight + base*(1-weight));
+    int b = (int)Math.round((accent & 255)*weight + base*(1-weight));
+    return 0xff000000 | (r << 16) | (g << 8) | b;
+  }
 }

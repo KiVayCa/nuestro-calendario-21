@@ -43,7 +43,7 @@ public class WidgetWorker extends Worker {
     WorkManager.getInstance(c)
         .enqueueUniqueWork(
             "nc21-widget-now",
-            ExistingWorkPolicy.REPLACE,
+            ExistingWorkPolicy.KEEP,
             request.build());
   }
 

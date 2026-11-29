@@ -11,6 +11,7 @@ public class CalendarActivity extends LauncherActivity {
     if (getIntent().getData() != null)
       getIntent().setData(UpdateSupport.safeUrl(getIntent().getData()));
     super.onCreate(state);
+    NotificationChannels.create(this);
     // Widget work must not prevent opening the browser-backed calendar.
     try { WidgetWorker.schedule(this); }
     catch (RuntimeException error) { android.util.Log.w("Calendar21", "Widget sync unavailable", error); }

@@ -14,6 +14,10 @@ public class GateActivity extends Activity {
   @Override
   public void onCreate(Bundle state) {
     super.onCreate(state);
+    long lastCheck = getSharedPreferences("release_checks",MODE_PRIVATE).getLong("current_at",0);
+    if (System.currentTimeMillis()-lastCheck < 3600000L && System.currentTimeMillis() >= lastCheck) {
+      open(); return;
+    }
     LinearLayout box = new LinearLayout(this);
     box.setOrientation(LinearLayout.VERTICAL);
     box.setGravity(Gravity.CENTER);
@@ -32,6 +36,7 @@ public class GateActivity extends Activity {
             ReleaseInfo candidate = ReleaseInfo.fetch();
             if (candidate.newerThan(UpdateSupport.code(UpdateSupport.installed(this))))
               release = candidate;
+            else getSharedPreferences("release_checks",MODE_PRIVATE).edit().putLong("current_at",System.currentTimeMillis()).apply();
           } catch (Exception ignored) {
           }
           final ReleaseInfo latest = release;

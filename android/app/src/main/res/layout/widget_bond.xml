@@ -2,8 +2,13 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/widget_root" android:layout_width="match_parent" android:layout_height="match_parent"
     android:orientation="vertical" android:gravity="center" android:background="@drawable/widget_background">
-    <TextView android:id="@+id/bond_widget_title" android:layout_width="match_parent" android:layout_height="0dp"
-        android:layout_weight="1" android:gravity="center" android:text="💞" android:textSize="40sp" android:textColor="#FFFFFF" />
+    <TextView android:id="@+id/bond_widget_title" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:gravity="center" android:text="Nuestro vínculo ♡" android:textSize="14sp" android:textStyle="bold" android:textColor="#FFFFFF" />
+    <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:orientation="horizontal" android:gravity="center">
+        <TextView android:id="@+id/bond_heart" android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent" android:gravity="center" android:text="❤️\nCorazón" android:textSize="13sp" android:contentDescription="Enviar corazón" />
+        <TextView android:id="@+id/bond_hug" android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent" android:gravity="center" android:text="🫂\nAbrazo" android:textSize="13sp" android:contentDescription="Enviar abrazo" />
+        <TextView android:id="@+id/bond_thinking" android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent" android:gravity="center" android:text="💭\nPienso en ti" android:textSize="13sp" android:contentDescription="Enviar pienso en ti" />
+    </LinearLayout>
     <TextView android:id="@+id/bond_widget_label" android:layout_width="match_parent" android:layout_height="wrap_content"
-        android:gravity="center" android:text="Enviar cariño" android:textStyle="bold" android:textSize="13sp" android:textColor="#FFFFFF" />
+        android:gravity="center" android:text="Toca un detalle ♡" android:textStyle="bold" android:textSize="11sp" android:textColor="#FFFFFF" />
 </LinearLayout>

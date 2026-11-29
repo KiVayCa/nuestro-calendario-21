@@ -177,6 +177,13 @@ final class WidgetApi {
             .put("p_state", state).put("p_token", token), apiKey, null).trim());
   }
 
+  String sendGesture(JSONObject device, String kind, String requestId) throws Exception {
+    config();
+    String response = request(BACKEND + "/rest/v1/rpc/send_widget_gesture", "POST",
+        new JSONObject().put("p_token",device.getString("device_token")).put("p_kind",kind).put("p_request_id",requestId),apiKey,null);
+    return new JSONArray("[" + response + "]").getString(0);
+  }
+
   JSONObject claimLink(String code, String verifier, String state) throws Exception {
     config();
     String raw =

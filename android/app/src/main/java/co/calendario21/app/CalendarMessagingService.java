@@ -16,7 +16,6 @@ import java.util.Map;
 
 /** Creates an Android notification whose tap launches the calendar activity directly. */
 public final class CalendarMessagingService extends FirebaseMessagingService {
-  private static final String CHANNEL_ID = "calendar_updates";
 
   @Override
   public void onMessageReceived(RemoteMessage message) {
@@ -27,7 +26,6 @@ public final class CalendarMessagingService extends FirebaseMessagingService {
     }
     String tag = data.get("tag");
     if (tag == null || tag.isEmpty()) return;
-    WidgetWorker.refresh(this);
     NotificationManagerCompat notifications = NotificationManagerCompat.from(this);
     if (!notifications.areNotificationsEnabled()) return;
     if (Build.VERSION.SDK_INT >= 33 &&
@@ -35,16 +33,16 @@ public final class CalendarMessagingService extends FirebaseMessagingService {
 
     Uri target = UpdateSupport.safeUrl(
         Uri.parse(MainActivity.ORIGIN + data.getOrDefault("url", "/")));
+    String tab = target.getQueryParameter("tab");
+    if ("calendar".equals(tab) || "dates".equals(tab) || "settings".equals(tab)) WidgetWorker.refresh(this);
     Intent open = new Intent(this, CalendarActivity.class).setData(target);
     PendingIntent tap = PendingIntent.getActivity(
         this, 0, open, PendingIntent.FLAG_IMMUTABLE);
 
-    getSystemService(NotificationManager.class).createNotificationChannel(
-        new NotificationChannel(CHANNEL_ID, "Avisos del calendario",
-            NotificationManager.IMPORTANCE_DEFAULT));
+    NotificationChannels.create(this);
 
     try {
-      notifications.notify(tag, 0, new NotificationCompat.Builder(this, CHANNEL_ID)
+      notifications.notify(tag, 0, new NotificationCompat.Builder(this, NotificationChannels.forTab(tab))
           .setSmallIcon(R.drawable.ic_notification_heart)
           .setContentTitle(data.getOrDefault("title", "Nuestro Calendario #21"))
           .setContentText(data.getOrDefault("body", "Tienes una novedad en el calendario."))
