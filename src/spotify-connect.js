@@ -6,6 +6,7 @@ const spotifySessionKey='nc21_spotify_session_v1',spotifyPendingKey='nc21_spotif
 let spotifyPlayer=null,spotifyDevice=null,spotifyPlayerState=null,spotifyRefresh=null,spotifySdk=null,spotifyGeneration=0,spotifyStatus='',spotifySearchResults=[],spotifyListResults=[],spotifyListOffset=0,spotifyListMore=false,spotifyBusy=false;
 let spotifyCurrent=null,spotifyRestoreBusy=false,spotifySearchType='track';
 let spotifyMiniClosed=false,spotifyClosing=false;
+let spotifyConnectDevices=[],spotifyConnectOwner=null,spotifyConnectGeneration=-1;
 const spotifyCallback=typeof location!=='undefined'&&location.pathname==='/spotify-callback'?new URLSearchParams(location.search):null;
 if(spotifyCallback)history.replaceState(null,'','/?tab=musica');
 function spotifyRead(key){try{return JSON.parse(sessionStorage.getItem(key)||'null');}catch{return null;}}
@@ -44,6 +45,33 @@ function spotifyDedicate(id){const t=[...spotifySearchResults,...spotifyListResu
 async function spotifyPlay(id,kind='track'){if(!/^[A-Za-z0-9]{22}$/.test(id||'')||spotifyClosing)return;const type=kind===true?'playlist':kind===false?'track':kind;if(!spotifySearchTypes[type])return;if(!spotifyDevice||!spotifyPlayer){spotifySetStatus('Activa el reproductor y espera a que esté listo.');return;}const generation=spotifyGeneration;try{await spotifyPlayer.activateElement();await spotifyApi('/me/player/play?device_id='+encodeURIComponent(spotifyDevice),'PUT',type==='track'?{uris:['spotify:track:'+id]}:{context_uri:'spotify:'+type+':'+id});if(generation!==spotifyGeneration)return;spotifyMiniClosed=false;spotifySetStatus('Reproduciendo en este dispositivo.');}catch(e){spotifySetStatus(e.message);}}
 function spotifySettingsCard(){return `<div class="settingsCard"><h3>🎶 Mi cuenta de Spotify</h3><p>${spotifySession()?'Vínculo activo. Se recuperará en tus dispositivos al iniciar sesión.':'Puedes vincular tu cuenta Premium en Nuestra música.'}</p><button class="btn" onclick="showAdvancedTab('musica')">Nuestra música</button>${spotifySession()?'<button class="btn" onclick="spotifyDisconnect()">Desvincular Spotify</button>':''}</div>`;}
 function spotifyPlayPlaylist(){return spotifyPlay(spotifyPlaylistId(),true);}
+function spotifyConnectDeviceCard(){return spotifySession()?'<div class="advCard"><h3>🎧 Sigue escuchando en segundo plano</h3><p>Continúa la reproducción en la app oficial de Spotify o en un dispositivo Spotify Connect de tu cuenta, incluso al salir del calendario.</p><button class="btn" onclick="spotifyChooseDevice()">Elegir dispositivo de Spotify</button> <a class="btn" href="https://open.spotify.com/" target="_blank" rel="noopener noreferrer">Abrir Spotify</a></div>':'';}
+async function spotifyChooseDevice(){
+  const owner=spotifyOwner(),generation=spotifyGeneration;
+  if(!spotifySession())return;
+  try{
+    const response=await spotifyApi('/me/player/devices');
+    if(owner!==spotifyOwner()||generation!==spotifyGeneration)return;
+    spotifyConnectDevices=(response?.devices||[]).filter(d=>typeof d.id==='string'&&d.id.length>0&&!d.is_restricted);
+    spotifyConnectOwner=owner;spotifyConnectGeneration=generation;
+    openAdvModal('Escuchar en otro dispositivo',`<p>Elige dónde quieres que continúe la canción. Abre Spotify en tu teléfono si todavía no aparece.</p>${spotifyConnectDevices.map((d,i)=>`<div class="advItem"><div><b>${esc(d.name||'Dispositivo')}</b><p>${esc(d.type||'Spotify')}${d.is_active?' · Activo':''}${d.id===spotifyDevice?' · Este reproductor':''}</p></div><button class="btn primary" onclick="spotifyTransferDevice(${i})">Continuar aquí</button></div>`).join('')||'<p>No hay dispositivos disponibles en tu cuenta.</p>'}`);
+  }catch(e){if(owner===spotifyOwner()&&generation===spotifyGeneration)showAppToast(e.message,'error');}
+}
+async function spotifyTransferDevice(index){
+  if(spotifyConnectOwner!==spotifyOwner()||spotifyConnectGeneration!==spotifyGeneration||!spotifySession())return;
+  const device=spotifyConnectDevices[index],owner=spotifyOwner(),generation=spotifyGeneration;
+  if(!device||spotifyClosing)return;
+  spotifyClosing=true;
+  try{
+    await spotifyApi('/me/player','PUT',{device_ids:[device.id],play:true});
+    if(owner!==spotifyOwner()||generation!==spotifyGeneration)return;
+    closeAdvModal();
+    spotifyMiniClosed=device.id!==spotifyDevice;
+    spotifySetStatus('Reproducción transferida a '+(device.name||'Spotify')+'.');
+    showAppToast('¡Listo! Continúa escuchando en Spotify. 🎶');
+  }catch(e){if(owner===spotifyOwner()&&generation===spotifyGeneration)showAppToast(e.message,'error');}
+  finally{if(generation===spotifyGeneration)spotifyClosing=false;}
+}
 function spotifyPaintMini(){const el=document.getElementById('spotifyMiniPlayer');if(!el)return;const state=spotifyPlayerState,track=state?.track_window?.current_track;if(spotifyMiniClosed||!track||!spotifySession()){el.hidden=true;el.replaceChildren();document.body.classList.remove('spotifyPlaying');return;}el.hidden=false;document.body.classList.add('spotifyPlaying');const id=track.id||track.uri?.split(':').at(-1);el.innerHTML=`<button class="spotifyMiniClose btn" onclick="spotifyClosePlayer()" aria-label="Cerrar reproductor y pausar música" title="Cerrar reproductor">✕</button><div class="spotifyMiniInfo"><small>Spotify · Nuestra música</small><strong>${esc(track.name||'Canción')}</strong><span>${esc((track.artists||[]).map(a=>a.name).join(', '))}</span>${/^[A-Za-z0-9]{22}$/.test(id||'')?`<a href="https://open.spotify.com/track/${id}" target="_blank" rel="noopener noreferrer">Abrir en Spotify</a>`:''}</div><div class="musicActions"><button class="btn" onclick="spotifyControl('previous')" aria-label="Anterior">⏮</button><button class="btn primary" onclick="spotifyControl('toggle')" aria-label="Reproducir o pausar">${state.paused?'▶':'⏸'}</button><button class="btn" onclick="spotifyControl('next')" aria-label="Siguiente">⏭</button><button class="btn" onclick="spotifyOptions()" aria-label="Más controles">⋯</button></div>`;}
 function spotifyOptions(){const state=spotifyPlayerState;if(!state)return;openAdvModal('Controles de Spotify',`<div class="advForm"><label>Posición <input type="range" min="0" max="${Number(state.duration)||0}" value="${Number(state.position)||0}" onchange="spotifySeek(Number(this.value))"></label><label>Volumen <input type="range" min="0" max="1" step="0.05" value="0.65" onchange="spotifyVolume(Number(this.value))"></label><div class="musicActions"><button class="btn" onclick="spotifyMode('shuffle')">🔀 Aleatorio ${state.shuffle?'✓':''}</button><button class="btn" onclick="spotifyMode('repeat')">🔁 Repetición ${['Desactivada','Lista','Canción'][state.repeat_mode]||''}</button></div></div>`);}
 async function spotifySeek(value){try{await spotifyPlayer?.seek(Math.max(0,value));}catch{showAppToast('No se pudo cambiar la posición.','error');}}

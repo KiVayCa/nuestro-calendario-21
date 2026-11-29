@@ -6,6 +6,13 @@ import java.util.*;
 
 /** Mirrors the Colombian holiday rules in src/calendar.js. */
 final class WidgetHolidays {
+  static LocalDate nextRest(LocalDate day) {
+    for (int offset=0; offset<=7; offset++) {
+      LocalDate candidate=day.plusDays(offset);
+      if (candidate.getDayOfWeek()==DayOfWeek.SUNDAY || !names(candidate).isEmpty()) return candidate;
+    }
+    throw new IllegalStateException("No rest day");
+  }
   private static void add(List<String> names, LocalDate day, LocalDate date, String name, boolean monday) {
     if (monday) date = date.with(TemporalAdjusters.nextOrSame(DayOfWeek.MONDAY));
     if (day.equals(date)) names.add(name);

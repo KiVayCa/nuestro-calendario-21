@@ -6,3 +6,14 @@ test('legacy session migrates once and expires without retaining refresh token i
 test('saved link restores on a new device without Spotify login',async()=>{const c=sandbox({fetch:async(url,opt)=>{assert.equal(JSON.parse(opt.body).action,'token');return {ok:true,json:async()=>({connected:true,access_token:'restored',expires_at:Date.now()+3600000})};}});await c.spotifyRestore();assert.equal(c.spotifySession().access,'restored');});
 test('search results accept only valid track IDs',()=>{const c=sandbox();assert.equal(c.spotifyTrack({id:'<invalid>',name:'bad'}),null);assert.equal(c.spotifyTrack({id:'1234567890123456789012',name:'Song',artists:[{name:'Artist'}]}).artist,'Artist');});
 test('album, artist and playlist search preserve resource type',()=>{const c=sandbox();for(const type of ['album','artist','playlist'])assert.equal(c.spotifySearchItem({id:'1234567890123456789012',name:'Example'},type).type,type);assert.equal(c.spotifySearchItem({id:'bad'},'playlist'),null);});
+test('Spotify Connect lists only available devices and transfers on an explicit selection',async()=>{
+  let transfer=0,modal='';
+  const c=sandbox({session:{owner:'one:pair',access:'token',expires:Date.now()+3600000},fetch:async(url,opt)=>{
+    if(url.endsWith('/devices'))return{ok:true,status:200,json:async()=>({devices:[{id:'phone',name:'Phone',type:'Smartphone'},{id:'restricted',name:'Blocked',is_restricted:true},{id:null}]})};
+    assert.equal(url,'https://api.spotify.com/v1/me/player');assert.equal(opt.method,'PUT');assert.deepEqual(JSON.parse(opt.body),{device_ids:['phone'],play:true});transfer++;return{ok:true,status:204};
+  }});
+  c.openAdvModal=(_,html)=>{modal=html;};c.closeAdvModal=()=>{};c.showAppToast=()=>{};
+  await c.spotifyChooseDevice();assert.match(modal,/Phone/);assert.doesNotMatch(modal,/Blocked/);assert.equal(transfer,0);
+  await c.spotifyTransferDevice(0);assert.equal(transfer,1);
+  c.user={id:'two'};await c.spotifyTransferDevice(0);assert.equal(transfer,1);
+});

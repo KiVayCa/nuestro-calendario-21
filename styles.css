@@ -283,6 +283,7 @@ body:is([data-theme="night"],[data-theme="midnight"],[data-theme="charcoal"]) .w
 
 .workspace .week,
 .workspace .grid{
+  touch-action:pan-y;
   display:grid;
   grid-template-columns:repeat(7,minmax(0,1fr));
   width:100%;min-width:0;

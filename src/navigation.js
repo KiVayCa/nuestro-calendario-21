@@ -102,7 +102,7 @@ function renderAdvanced({ preserveInputs = false } = {}) {
     memories: renderAdvMemories,
     letters: renderAdvLetters,
     capsulas: renderCapsules,
-    musica: () => renderSoundtrack().replace('<div class="advCard musicPlaylist">', spotifyPanel()+'<div class="advCard musicPlaylist">'),
+    musica: () => renderSoundtrack().replace('<div class="advCard musicPlaylist">', spotifyPanel()+spotifyConnectDeviceCard()+'<div class="advCard musicPlaylist">'),
     dreams: renderDreamsAndGoals,
     challenges: renderAdvChallenges,
     ideas: renderAdvIdeas,

@@ -25,7 +25,9 @@ final class WidgetRenderer {
     WeekWidget.class,
     TodayWidget.class,
     ImportantDateWidget.class,
-    MonthlySummaryWidget.class
+    MonthlySummaryWidget.class,
+    RestWidget.class,
+    QuickWidget.class
   };
   private static final Locale ES = new Locale("es", "CO");
 
@@ -83,6 +85,19 @@ final class WidgetRenderer {
 
   private static RemoteViews build(
       Context c, int id, Class<?> kind, JSONObject snapshot, int width, int height) {
+    if (kind == QuickWidget.class) {
+      RemoteViews quick = new RemoteViews(c.getPackageName(), R.layout.widget_quick);
+      WidgetPalette colors = palette(c,snapshot,c.getSharedPreferences("appearance",0).getString("frame","app"));
+      quick.setInt(R.id.widget_root,"setBackgroundResource",WidgetThemeResources.background(colors.name));
+      quick.setTextColor(R.id.quick_title,colors.ink);
+      int[] buttons = {R.id.quick_calendar,R.id.quick_bond,R.id.quick_memories,R.id.quick_music};
+      String[] tabs = {"calendar","vinculo","memories","musica"};
+      for (int i=0;i<buttons.length;i++) {
+        quick.setTextColor(buttons[i],colors.ink);
+        quick.setOnClickPendingIntent(buttons[i],open(c,id,MainActivity.ORIGIN+"/?tab="+tabs[i]));
+      }
+      return quick;
+    }
     if (kind == BondWidget.class) {
       RemoteViews bond = new RemoteViews(c.getPackageName(), R.layout.widget_bond);
       WidgetPalette colors = palette(c, snapshot, c.getSharedPreferences("appearance", 0).getString("frame", "app"));
@@ -107,7 +122,8 @@ final class WidgetRenderer {
         week = kind == WeekWidget.class,
         todayWidget = kind == TodayWidget.class,
         special = kind == ImportantDateWidget.class,
-        summary = kind == MonthlySummaryWidget.class;
+        summary = kind == MonthlySummaryWidget.class,
+        rest = kind == RestWidget.class;
     boolean agenda = week || todayWidget;
     int layout =
         month
@@ -140,7 +156,7 @@ final class WidgetRenderer {
       views.setTextColor(R.id.calendar_agenda, palette.ink);
     }
     String heading =
-        todayWidget ? "NUESTRO DÍA ♡" : special ? "NUESTRA PRÓXIMA FECHA ♡" : summary ? "ASÍ VA NUESTRO MES ♡" : month
+        rest ? "NUESTRO PRÓXIMO DESCANSO ♡" : todayWidget ? "NUESTRO DÍA ♡" : special ? "NUESTRA PRÓXIMA FECHA ♡" : summary ? "ASÍ VA NUESTRO MES ♡" : month
             ? "NUESTRO MES ♡"
             : relationship
                 ? "DOS FECHAS, UNA HISTORIA ♡"
@@ -193,7 +209,16 @@ final class WidgetRenderer {
           TypedValue.COMPLEX_UNIT_SP,
           WidgetDates.titleSize(chosen, width, height, true));
     }
-    if (valid) {
+    if (rest) {
+      LocalDate next = WidgetHolidays.nextRest(today);
+      List<String> names = WidgetHolidays.names(next);
+      long days = java.time.temporal.ChronoUnit.DAYS.between(today,next);
+      title = days==0 ? "Hoy ♡" : days==1 ? "Mañana ♡" : "En "+days+" días";
+      detail = (names.isEmpty()?"Domingo":String.join(" · ",names)) + " · " + next.format(DateTimeFormatter.ofPattern("d MMM",ES));
+      updated = "Descanso en Colombia";
+      url += "?tab=calendar&date="+next;
+      views.setTextColor(R.id.widget_title,palette.restInk());
+    } else if (valid) {
       updated =
           "Datos: "
               + Instant.ofEpochMilli(snapshot.optLong("updated_at"))

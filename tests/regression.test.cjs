@@ -742,10 +742,10 @@ test("Android widget links wait for login and return a one-use code only to the 
   assert.equal(calls, 1);
 });
 
-test("all nine Android widgets have distinct populated previews and can be placed without a session", () => {
+test("all eleven Android widgets have distinct populated previews and can be placed without a session", () => {
   const xml = "android/app/src/main/res/xml";
   const providers = fs.readdirSync(xml).filter(name => name.endsWith("_widget.xml"));
-  assert.equal(providers.length, 9);
+  assert.equal(providers.length, 11);
   const previews = new Set();
   for (const name of providers) {
     const provider = fs.readFileSync(xml + "/" + name, "utf8");
@@ -756,7 +756,15 @@ test("all nine Android widgets have distinct populated previews and can be place
     assert.ok(fs.existsSync(`android/app/src/main/res/drawable-nodpi/${image}.png`) || fs.existsSync(`android/app/src/main/res/drawable/${image}.xml`));
     previews.add(layout);
   }
-  assert.equal(previews.size, 9);
+  assert.equal(previews.size, 11);
+});
+
+test("calendar touch gesture requires a deliberate horizontal movement", () => {
+  const c=context("src/calendar.js");
+  assert.equal(c.calendarSwipeDirection(-100,15),1);
+  assert.equal(c.calendarSwipeDirection(100,15),-1);
+  assert.equal(c.calendarSwipeDirection(35,2),0);
+  assert.equal(c.calendarSwipeDirection(-100,90),0);
 });
 
 test("Android checks on every return and only confirms an equal published version", async () => {

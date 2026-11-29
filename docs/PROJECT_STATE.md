@@ -689,8 +689,12 @@ descriptor generado por CI; producción anuncia v16. El envío de cariño se
 encola también para push con el trabajo programado existente (cada minuto),
 con lectura y confirmación reservadas al worker, prueba de permisos y
 validación SQL en TEST y despliegue en TEST/producción. Pendiente aceptación
-push y Android en equipos físicos, Spotify y nuevos widgets. Se limita la espera de red de la
+push y Android en equipos físicos. Se limita la espera de red de la
 carcasa web pública y se reutiliza caché sin almacenar URLs con parámetros.
+Se prepara v17 con dos widgets adicionales (próximo descanso, accesos a
+calendario, vínculo, recuerdos y música). Nuestra música incorpora selección
+explícita de dispositivo Spotify Connect para continuar en el cliente oficial;
+el audio de la TWA depende del navegador y no se fuerza cuando Android lo suspende.
 
 9 Juegos de pareja; 10 Cápsulas del tiempo; 11 Nuestra banda sonora;
 12 Nuestro matrimonio; 13 Recuerdos inteligentes; 14 Libro de nuestra vida;

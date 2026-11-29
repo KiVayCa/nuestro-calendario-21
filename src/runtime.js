@@ -478,6 +478,7 @@ let dataLoadRevision = 0;
 let pendingModuleRender = false;
 
 let pendingDeepLink = new URLSearchParams(location.search);
+setupCalendarSwipe($("grid"));
 
 document.addEventListener("focusout", () =>
   setTimeout(() => {

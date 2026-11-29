@@ -1,0 +1,6 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:background="@drawable/widget_theme_romance" android:padding="16dp" android:contentDescription="Ejemplo de próximo descanso">
+    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="NUESTRO PRÓXIMO DESCANSO ♡" android:textSize="11sp" android:textStyle="bold" android:textColor="#35262B" />
+    <TextView android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:gravity="center_vertical" android:text="En 3 días" android:textSize="32sp" android:textStyle="bold" android:textColor="#A82C57" />
+    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Navidad · 25 dic" android:textSize="14sp" android:textColor="#35262B" />
+    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Descanso en Colombia" android:textSize="11sp" android:textColor="#76606B" />
+</LinearLayout>

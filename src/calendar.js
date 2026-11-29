@@ -342,6 +342,26 @@ function move(n) {
   render();
 }
 
+function calendarSwipeDirection(dx,dy) {
+  return Math.abs(dx)>=75 && Math.abs(dx)>Math.abs(dy)*1.7 ? (dx<0?1:-1) : 0;
+}
+
+function setupCalendarSwipe(grid) {
+  if(!grid)return;
+  let start=null;
+  grid.addEventListener('touchstart',event=>{
+    if(event.touches.length!==1||event.target.closest('button,a,input,select,textarea')){start=null;return;}
+    start={x:event.touches[0].clientX,y:event.touches[0].clientY};
+  },{passive:true});
+  grid.addEventListener('touchcancel',()=>{start=null;},{passive:true});
+  grid.addEventListener('touchend',event=>{
+    if(!start||event.changedTouches.length!==1){start=null;return;}
+    const touch=event.changedTouches[0],direction=calendarSwipeDirection(touch.clientX-start.x,touch.clientY-start.y);
+    start=null;
+    if(direction){if(event.cancelable)event.preventDefault();move(direction);}
+  },{passive:false});
+}
+
 function today() {
   view = new Date();
   render();

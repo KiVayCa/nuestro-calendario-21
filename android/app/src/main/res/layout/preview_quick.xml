@@ -1,0 +1,9 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:gravity="center" android:background="@drawable/widget_theme_romance" android:padding="8dp" android:contentDescription="Ejemplo de accesos rápidos">
+    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Nuestro Calendario ♡" android:textSize="14sp" android:textStyle="bold" android:textColor="#35262B" android:gravity="center" />
+    <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:orientation="horizontal" android:gravity="center">
+        <TextView android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent" android:gravity="center" android:text="📅\nPlanes" android:textSize="13sp" android:textColor="#35262B" />
+        <TextView android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent" android:gravity="center" android:text="💞\nVínculo" android:textSize="13sp" android:textColor="#35262B" />
+        <TextView android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent" android:gravity="center" android:text="📸\nRecuerdos" android:textSize="13sp" android:textColor="#35262B" />
+        <TextView android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent" android:gravity="center" android:text="🎶\nMúsica" android:textSize="13sp" android:textColor="#35262B" />
+    </LinearLayout>
+</LinearLayout>
