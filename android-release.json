@@ -1,15 +1,16 @@
 {
   "format": 1,
   "packageName": "co.calendario21.app",
-  "versionCode": 15,
-  "versionName": "1.0.0-preview.15",
-  "apkUrl": "https://vz4dp1vu2kie6kny.public.blob.vercel-storage.com/android/nuestro-calendario-21-v15.apk",
-  "sha256": "71182fde55503282ade7bde4e4d0b22649b73daa13762cb102235f25be7604df",
-  "bytes": 5537740,
+  "versionCode": 16,
+  "versionName": "1.0.0-preview.16",
+  "apkUrl": "https://vz4dp1vu2kie6kny.public.blob.vercel-storage.com/android/nuestro-calendario-21-v16.apk",
+  "sha256": "1c9f8823639a920f20f3e3f414bd18c19ef15e970055792867a415cd4e4e5cc0",
+  "bytes": 5537796,
   "minSdk": 26,
-  "publishedAt": "2026-11-26T13:56:23.316Z",
+  "publishedAt": "2026-11-29T19:21:46.663Z",
   "notes": [
-    "Nuevo widget Nuestro vínculo: abre el espacio de cariño desde la pantalla de inicio.",
-    "Corazones, abrazos, estados de ánimo y cumplidos compartidos en la app."
+    "Calendario con domingos, festivos colombianos y colores del tema.",
+    "Corazón, abrazo y pienso en ti desde el widget con permiso por dispositivo.",
+    "Accesos directos desde el icono de Android y sincronización agrupada."
   ]
 }

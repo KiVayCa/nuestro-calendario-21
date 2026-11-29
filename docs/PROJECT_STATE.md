@@ -682,9 +682,12 @@ y números de descanso según la paleta, agenda del día, tres botones de cariñ
 con autorización por dispositivo desactivada inicialmente, envío idempotente y
 aviso registrado en la bandeja de la pareja; accesos directos de Android,
 canales de notificación por módulo y agrupación de refrescos. 58 pruebas web
-aprobadas y prueba SQL transaccional aprobada en TEST. APK candidata v16;
-pendiente compilación firmada, publicación, aceptación en equipos físicos,
-push de cariño, mejoras adicionales de offline, Spotify y nuevos widgets.
+aprobadas y prueba SQL transaccional aprobada en TEST. Migración aplicada en
+TEST y producción. APK v16 compilada, pruebas JVM y lint aprobados, firmada
+con el certificado existente y subida; descarga coincide con SHA-256 del
+descriptor generado por CI. Pendiente aceptación en equipos físicos, push
+de cariño, Spotify y nuevos widgets. Se limita la espera de red de la
+carcasa web pública y se reutiliza caché sin almacenar URLs con parámetros.
 
 9 Juegos de pareja; 10 Cápsulas del tiempo; 11 Nuestra banda sonora;
 12 Nuestro matrimonio; 13 Recuerdos inteligentes; 14 Libro de nuestra vida;

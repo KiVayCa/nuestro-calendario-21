@@ -49,22 +49,29 @@ self.addEventListener("fetch", (event) => {
   event.respondWith(
     (async () => {
       const cache = await caches.open(CACHE);
+      // The installed shell is public and versioned. Never cache account-specific
+      // API responses or duplicate launch URLs containing transient parameters.
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 5000);
       try {
-        const response = await fetch(event.request);
+        const response = await fetch(event.request, { signal: controller.signal });
         if (
           response.ok &&
-          (SHELL.includes(url.pathname) || url.pathname === "/pareja.jpeg")
+          !url.search && (SHELL.includes(url.pathname) || url.pathname === "/pareja.jpeg")
         )
           await cache.put(event.request, response.clone());
         return response;
       } catch {
-        const cached = await cache.match(event.request);
+        const cached = await cache.match(event.request) ||
+          (SHELL.includes(url.pathname) ? await cache.match(url.pathname) : null);
         if (cached) return cached;
         if (event.request.mode === "navigate")
           return (await cache.match("/index.html")) || Response.error();
         return new Response("Recurso no disponible sin conexión.", {
           status: 503,
         });
+      } finally {
+        clearTimeout(timer);
       }
     })(),
   );

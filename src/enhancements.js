@@ -325,6 +325,9 @@ window.addEventListener("online", () => {
   setConnectionStatus("Recuperando conexión…");
   refreshRealtimeOnResume();
 });
+if (typeof navigator !== "undefined" && navigator.onLine === false) {
+  setConnectionStatus("Sin conexión. Los cambios necesitan internet para guardarse.");
+}
 
 // Keyboard access to the dialogs also works on desktop and external mobile keyboards.
 document.addEventListener("keydown", (event) => {
