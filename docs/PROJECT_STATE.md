@@ -685,8 +685,11 @@ canales de notificación por módulo y agrupación de refrescos. 58 pruebas web
 aprobadas y prueba SQL transaccional aprobada en TEST. Migración aplicada en
 TEST y producción. APK v16 compilada, pruebas JVM y lint aprobados, firmada
 con el certificado existente y subida; descarga coincide con SHA-256 del
-descriptor generado por CI. Pendiente aceptación en equipos físicos, push
-de cariño, Spotify y nuevos widgets. Se limita la espera de red de la
+descriptor generado por CI; producción anuncia v16. El envío de cariño se
+encola también para push con el trabajo programado existente (cada minuto),
+con lectura y confirmación reservadas al worker, prueba de permisos y
+validación SQL en TEST y despliegue en TEST/producción. Pendiente aceptación
+push y Android en equipos físicos, Spotify y nuevos widgets. Se limita la espera de red de la
 carcasa web pública y se reutiliza caché sin almacenar URLs con parámetros.
 
 9 Juegos de pareja; 10 Cápsulas del tiempo; 11 Nuestra banda sonora;

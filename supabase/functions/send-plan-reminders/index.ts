@@ -38,7 +38,10 @@ Deno.serve(async (request) => {
 
   let sent = 0;
   let failed = 0;
-  for (const reminder of reminders) {
+  const {data: gestures, error: gesturesError} = await admin.rpc("claim_widget_gesture_push",{p_token:token});
+  if (gesturesError) failed++;
+  for (const reminder of [...reminders, ...(gestures || [])]) {
+    const isGesture = reminder.reminder_key?.startsWith("widget:");
     const { data: subscriptions, error: queryError } = await admin
       .from("push_subscriptions")
       .select("endpoint,p256dh,auth,user_agent")
@@ -69,14 +72,14 @@ Deno.serve(async (request) => {
       title: reminder.title,
       body: reminder.body,
       url:
-        "/?tab=calendar&item=" +
+        (isGesture ? "/?tab=vinculo&item=" : "/?tab=calendar&item=") +
         encodeURIComponent(reminder.target_id) +
         (date ? "&date=" + date : ""),
       tag: "nc21-" + reminder.id,
     });
     const results = { ...reminder.push_results };
     const persist = async (patch: Record<string, unknown>, done = false) => {
-      const { error } = await admin.rpc("record_plan_reminder_push", {
+      const { error } = await admin.rpc(isGesture ? "record_widget_gesture_push" : "record_plan_reminder_push", {
         p_id: reminder.id,
         p_lease: reminder.lease,
         p_results: patch,
@@ -174,5 +177,5 @@ Deno.serve(async (request) => {
       failed++;
     }
   }
-  return Response.json({ reminders: reminders.length, sent, failed });
+  return Response.json({ reminders: reminders.length, gestures: gestures?.length || 0, sent, failed });
 });
