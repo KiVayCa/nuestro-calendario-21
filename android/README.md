@@ -1,5 +1,24 @@
 # Nuestro Calendario #21 · Android preview
 
+## Widgets y Android · preview 17
+
+Once widgets: **Accesos rápidos** (calendario, vínculo, recuerdos, música) y
+**Nuestro próximo descanso** (domingo o festivo colombiano, calculado localmente)
+se suman a los nueve existentes. Nuestro mes muestra domingos y festivos con
+el color de descanso de la paleta, nombres de planes y resumen al tocar el día.
+Nuestro vínculo envía corazón, abrazo o pienso en ti directamente cuando el
+dueño activa ese permiso en Configuración → Widgets vinculados; solo esos
+tres gestos se admiten. Los vínculos existentes siguen siendo de solo lectura
+hasta la autorización explícita. El aviso se registra en la bandeja y sale
+por el envío push programado; Android puede demorar la entrega.
+
+Mantener pulsado el icono permite abrir calendario, vínculo o recuerdos;
+Android → Ajustes → Aplicaciones → Nuestro Calendario #21 → Notificaciones
+permite personalizar los canales por módulo. La actualización de widgets
+continúa mediante señales push y WorkManager, agrupando solicitudes pendientes.
+La app oficial de Spotify puede ser destino de la reproducción mediante
+Spotify Connect desde Nuestra música; el audio web queda sujeto al navegador.
+
 ## Widgets · preview 15
 
 **Nuestro vínculo** es el noveno widget y sigue la paleta seleccionada. Tocar

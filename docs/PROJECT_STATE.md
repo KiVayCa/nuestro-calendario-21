@@ -691,10 +691,15 @@ con lectura y confirmación reservadas al worker, prueba de permisos y
 validación SQL en TEST y despliegue en TEST/producción. Pendiente aceptación
 push y Android en equipos físicos. Se limita la espera de red de la
 carcasa web pública y se reutiliza caché sin almacenar URLs con parámetros.
-Se prepara v17 con dos widgets adicionales (próximo descanso, accesos a
+APK v17 compilada, firmada y publicada en Blob; dos widgets adicionales (próximo descanso, accesos a
 calendario, vínculo, recuerdos y música). Nuestra música incorpora selección
 explícita de dispositivo Spotify Connect para continuar en el cliente oficial;
 el audio de la TWA depende del navegador y no se fuerza cuando Android lo suspende.
+60 pruebas web aprobadas; pruebas Android JVM y lint aprobados. El calendario
+admite deslizamiento horizontal deliberado y transición que respeta la opción
+de movimiento reducido. Consultas independientes de perfiles se ejecutan en
+paralelo con comprobación de sesión. Pendiente confirmación física de widgets,
+notificaciones, consumo de batería, Spotify Connect y gestos en los teléfonos.
 
 9 Juegos de pareja; 10 Cápsulas del tiempo; 11 Nuestra banda sonora;
 12 Nuestro matrimonio; 13 Recuerdos inteligentes; 14 Libro de nuestra vida;

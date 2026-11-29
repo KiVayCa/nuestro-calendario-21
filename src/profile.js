@@ -61,20 +61,24 @@ function defaultDisplayName() {
 
 async function loadProfiles() {
   if (!user || !couple) return;
-  let { data } = await sb
-    .from("user_profiles")
-    .select("*")
-    .eq("user_id", user.id)
-    .maybeSingle();
-  if (!data) {
+  const account = user.id, space = couple.id;
+  const sameSession = () => user?.id === account && couple?.id === space;
+  const [profileResult, memberResult] = await Promise.all([
+    sb.from("user_profiles").select("*").eq("user_id", account).maybeSingle(),
+    sb.from("couple_members").select("user_id,display_name").eq("couple_id", space),
+  ]);
+  if (!sameSession()) return;
+  let { data } = profileResult;
+  if (!data && !profileResult.error) {
     const { data: created } = await sb
       .from("user_profiles")
       .upsert(
-        { user_id: user.id, display_name: defaultDisplayName() },
+        { user_id: account, display_name: defaultDisplayName() },
         { onConflict: "user_id" },
       )
       .select()
       .single();
+    if (!sameSession()) return;
     data = created;
   }
   myProfile = {
@@ -82,14 +86,12 @@ async function loadProfiles() {
     ...(data || {}),
     display_name: data?.display_name || defaultDisplayName(),
   };
-  const { data: members } = await sb
-    .from("couple_members")
-    .select("user_id,display_name")
-    .eq("couple_id", couple.id);
+  const { data: members } = memberResult;
   const ids = (members || []).map((x) => x.user_id);
   if (ids.length) {
     const r = await sb.from("user_profiles").select("*").in("user_id", ids);
-    coupleProfiles = r.data || [];
+    if (!sameSession()) return;
+    if (!r.error) coupleProfiles = r.data || [];
   }
   const chip = $("profileChipName");
   if (chip) chip.textContent = myProfile.display_name || defaultDisplayName();

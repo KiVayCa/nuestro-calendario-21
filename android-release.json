@@ -1,16 +1,17 @@
 {
   "format": 1,
   "packageName": "co.calendario21.app",
-  "versionCode": 16,
-  "versionName": "1.0.0-preview.16",
-  "apkUrl": "https://vz4dp1vu2kie6kny.public.blob.vercel-storage.com/android/nuestro-calendario-21-v16.apk",
-  "sha256": "1c9f8823639a920f20f3e3f414bd18c19ef15e970055792867a415cd4e4e5cc0",
-  "bytes": 5537796,
+  "versionCode": 17,
+  "versionName": "1.0.0-preview.17",
+  "apkUrl": "https://vz4dp1vu2kie6kny.public.blob.vercel-storage.com/android/nuestro-calendario-21-v17.apk",
+  "sha256": "ab20532ef98c17ef95563f849de051010a358cffed3b5c70e46de6957db98215",
+  "bytes": 5546381,
   "minSdk": 26,
-  "publishedAt": "2026-11-29T19:21:46.663Z",
+  "publishedAt": "2026-11-29T19:31:40.132Z",
   "notes": [
+    "Nuevos widgets: Nuestro próximo descanso y Accesos rápidos.",
     "Calendario con domingos, festivos colombianos y colores del tema.",
-    "Corazón, abrazo y pienso en ti desde el widget con permiso por dispositivo.",
-    "Accesos directos desde el icono de Android y sincronización agrupada."
+    "Corazón, abrazo y pienso en ti desde el widget con permiso por dispositivo y avisos push.",
+    "Accesos directos desde el icono, canales de notificación y sincronización agrupada."
   ]
 }

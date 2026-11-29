@@ -340,6 +340,13 @@ function move(n) {
   if (next.getFullYear() < 1984 || next.getFullYear() > 2199) return;
   view = next;
   render();
+  const grid = $("grid");
+  if (grid?.animate && !window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches &&
+      document.body.dataset.personalMotion !== "reduced") {
+    grid.getAnimations?.().forEach(animation => animation.cancel());
+    grid.animate([{transform:`translateX(${n > 0 ? 14 : -14}px)`,opacity:.88},{transform:"translateX(0)",opacity:1}],
+      {duration:180,easing:"cubic-bezier(.2,.7,.25,1)"});
+  }
 }
 
 function calendarSwipeDirection(dx,dy) {
