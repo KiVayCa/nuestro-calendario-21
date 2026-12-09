@@ -677,6 +677,16 @@ ajustes adicionales antes de empezar la fase 15 Android.
 
 ## Próximas fases
 
+### Fase 16 · Nuestro chat · 09/12/2026
+
+Primera entrega con mensajes de texto y respuestas entre miembros del espacio,
+sincronización mediante Realtime y borradores de recuerdos o planes desde un
+mensaje. La base limita la lectura al espacio y la escritura a la propia
+cuenta. Las respuestas solo pueden apuntar a mensajes del mismo espacio.
+La prueba SQL transaccional cubre ambos miembros, suplantación, referencias
+entre espacios y acceso anónimo. Fotos, audios, reacciones y avisos push quedan
+pendientes de una entrega posterior.
+
 ### Resumen mensual detallado · 29/11/2026
 
 El resumen de Inicio conserva la foto destacada y añade listas completas de

@@ -34,6 +34,7 @@ const sources = [
   "calendar",
   "features",
   "memories",
+  "chat",
   "story",
   "budget",
   "settings",

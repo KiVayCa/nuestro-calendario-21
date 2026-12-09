@@ -101,6 +101,7 @@ function renderAdvanced({ preserveInputs = false } = {}) {
     story: renderAdvStory,
     libro: renderLifeBook,
     memories: renderAdvMemories,
+    chat: renderCoupleChat,
     letters: renderAdvLetters,
     capsulas: renderCapsules,
     musica: () => renderSoundtrack().replace('<div class="advCard musicPlaylist">', spotifyPanel()+spotifyConnectDeviceCard()+'<div class="advCard musicPlaylist">'),
@@ -127,6 +128,10 @@ function renderAdvanced({ preserveInputs = false } = {}) {
       if (control.type === "checkbox" || control.type === "radio")
         control.checked = draft.checked;
     }
+  }
+  if (advancedTab === "chat") {
+    replyInChat($("chatReplyId").value, false);
+    refreshChatThread(true);
   }
   if (advancedTab === "home" && previousHomeUrl) {
     const nextPhoto = c.querySelector("[data-home-photo]");

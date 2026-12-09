@@ -39,7 +39,7 @@ async function loadAdvancedData(keys = Object.keys(advTables)) {
     if (result.error) continue;
     if (JSON.stringify(advCache[result.key]) !== JSON.stringify(result.rows)) {
       advCache[result.key] = result.rows;
-      changed = true;
+      if (result.key !== "chat") changed = true;
     }
   }
   if (requested.includes("personalPrefs")) applyPersonalPreferences();
@@ -88,6 +88,7 @@ async function loadAdvancedData(keys = Object.keys(advTables)) {
   const countdownChanged = await loadCoupleSettings();
   if (context !== couple?.id + ":" + user?.id || revision !== dataLoadRevision)
     return;
+  if (requested.includes("chat") && advancedTab === "chat") refreshChatThread();
   if (
     changed ||
     (countdownChanged && advancedTab === "home") ||

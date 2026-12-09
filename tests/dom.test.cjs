@@ -518,6 +518,23 @@ const wait = () => new Promise((r) => setTimeout(r, 400));
   assert.match(w.document.getElementById('monthlyGoalProgress').textContent,/Cambio neto del mes/);
   await w.openMonthlyRecap('2026-10');assert.equal(w.document.querySelector('.monthlyRecapDetails [data-id="recap-done"]'),null);
   w.closeAdvModal();
+  w.showAdvancedTab("chat");
+  const chatForm = w.document.querySelector(".chatComposer");
+  w.document.getElementById("chatBody").value = "Primer mensaje <de prueba>";
+  await w.sendChatMessage(chatForm);
+  const firstMessage = w.__db.couple_chat_messages[0];
+  assert.match(w.document.getElementById("chatThread").textContent, /Primer mensaje <de prueba>/);
+  w.replyInChat(firstMessage.id);
+  w.document.getElementById("chatBody").value = "Una respuesta";
+  await w.sendChatMessage(chatForm);
+  assert.equal(w.__db.couple_chat_messages[1].reply_to, firstMessage.id);
+  assert.match(w.document.querySelector("#chatThread blockquote").textContent, /Primer mensaje/);
+  w.chatToDraft(firstMessage.id, "memory");
+  assert.equal(w.document.getElementById("adv_description").value, firstMessage.body);
+  w.closeAdvModal();
+  w.chatToDraft(firstMessage.id, "plan");
+  assert.equal(w.document.getElementById("noteInput").value, firstMessage.body);
+  w.closeModal();
   assert.deepEqual(errors, []);
   console.log(
     "PASS DOM: integrated tabs and legacy routes, photo framing, dream savings, memory edit, plan and goal operations.",
