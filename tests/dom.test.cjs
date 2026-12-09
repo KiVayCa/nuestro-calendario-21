@@ -552,6 +552,15 @@ const wait = () => new Promise((r) => setTimeout(r, 400));
   w.document.getElementById("chatSearch").value="Una respuesta";
   w.refreshChatThread();
   assert.equal(w.document.querySelectorAll("#chatThread .chatBubble").length,1);
+  w.document.getElementById("chatSearch").value="";
+  w.refreshChatThread();
+  w.document.getElementById("chatBody").value="Borrador pendiente";
+  w.replyInChat(firstMessage.id);
+  await w.sendChatSticker(w.document.querySelector(".chatStickerGrid button"));
+  const stickerMessage = w.__db.couple_chat_messages.find(row=>row.body==="Sticker 💗 Te amo");
+  assert.equal(stickerMessage.reply_to,firstMessage.id);
+  assert.match(w.document.querySelector(`[data-advanced-id="${stickerMessage.id}"] .chatSticker`).textContent,/Te amo/);
+  assert.equal(w.document.getElementById("chatBody").value,"Borrador pendiente");
   assert.deepEqual(errors, []);
   console.log(
     "PASS DOM: integrated tabs and legacy routes, photo framing, dream savings, memory edit, plan and goal operations.",

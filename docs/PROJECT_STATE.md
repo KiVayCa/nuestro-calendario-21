@@ -679,6 +679,10 @@ ajustes adicionales antes de empezar la fase 15 Android.
 
 ### Fase 16 · Nuestro chat · 09/12/2026
 
+Selector de ocho stickers con emoji y frase. Se envían con un toque y pueden
+responder a otro mensaje. Los clientes anteriores pueden leer el texto del
+sticker. Se conserva el borrador y se usa el esquema existente.
+
 Primera entrega con mensajes de texto y respuestas entre miembros del espacio,
 sincronización mediante Realtime y borradores de recuerdos o planes desde un
 mensaje. La base limita la lectura al espacio y la escritura a la propia

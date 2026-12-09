@@ -1,4 +1,18 @@
 const chatEmojis = ["❤️", "🥰", "😂", "👍", "😮", "🫂"];
+const chatStickers = [
+  ["💗", "Te amo"],
+  ["🫂", "Un abrazo para ti"],
+  ["👑", "Mi princesa"],
+  ["💭", "Pienso en ti"],
+  ["😘", "Besito"],
+  ["💞", "Tú y yo · #21"],
+  ["🐺", "Tu lobito"],
+  ["🙏", "Oro por nosotros"],
+];
+
+function chatStickerBody([emoji, label]) {
+  return "Sticker " + emoji + " " + label;
+}
 const chatMediaTypes = new Map([
   ...["jpeg", "png", "webp", "gif"].map(type => ["image/" + type, "image"]),
   ...["webm", "ogg", "mpeg", "mp4", "wav", "aac", "x-m4a"].map(type => ["audio/" + type, "audio"]),
@@ -15,7 +29,9 @@ function renderCoupleChat() {
     '<label for="chatBody">Mensaje</label><textarea id="chatBody" rows="3" maxlength="2000" placeholder="Escribe un mensaje"></textarea>' +
     '<div class="chatTools"><label class="btn chatFile">📎 Foto o audio<input type="file" id="chatFile" accept="image/jpeg,image/png,image/webp,image/gif,audio/*" onchange="chooseChatFile(this)"></label>' +
     '<button type="button" class="btn" id="chatRecord" onclick="toggleChatAudio()">🎙 Grabar audio</button><span id="chatAttachmentLabel"></span><button type="button" class="btn" id="chatRemoveAttachment" hidden onclick="clearChatAttachment()">Quitar adjunto</button></div>' +
-    '<button type="submit" class="btn primary">Enviar</button><p id="chatStatus" role="status"></p></form></section>';
+    '<details class="chatStickerPicker"><summary class="btn">😄 Stickers</summary><div class="chatStickerGrid">' +
+    chatStickers.map(([emoji, label], index) => `<button type="button" class="chatSticker" data-index="${index}" onclick="sendChatSticker(this)"><span aria-hidden="true">${emoji}</span><strong>${esc(label)}</strong></button>`).join("") +
+    '</div></details><button type="submit" class="btn primary">Enviar</button><p id="chatStatus" role="status"></p></form></section>';
 }
 
 function chatSnippet(message) {
@@ -35,6 +51,7 @@ function chatMessageCards(query = "") {
   if (!shown.length) return '<p class="advEmpty">No hay mensajes que coincidan.</p>';
   return shown.slice().reverse().map(message => {
     const own = message.created_by === user?.id;
+    const sticker = !message.attachment_path && chatStickers.find(item => chatStickerBody(item) === message.body);
     const reply = byId.get(message.reply_to);
     const author = chatAuthor(message);
     const time = new Date(message.created_at).toLocaleString("es-CO", {timeZone:"America/Bogota", dateStyle:"short", timeStyle:"short"});
@@ -47,10 +64,10 @@ function chatMessageCards(query = "") {
     return `<article class="chatBubble ${own ? "chatOwn" : ""}" data-advanced-id="${esc(message.id)}">
       <small>${esc(author)} · ${esc(time)}${message.edited_at ? " · Editado" : ""}</small>
       ${reply ? `<blockquote>${esc(chatSnippet(reply).slice(0, 150))}</blockquote>` : ""}
-      ${message.body ? `<p>${esc(message.body)}</p>` : ""}${media}
+      ${sticker ? `<div class="chatSticker"><span aria-hidden="true">${sticker[0]}</span><strong>${esc(sticker[1])}</strong></div>` : message.body ? `<p>${esc(message.body)}</p>` : ""}${media}
       <div class="chatTools">${chatEmojis.map(emoji => `<button type="button" class="btn chatEmoji" data-id="${esc(message.id)}" data-emoji="${emoji}" aria-pressed="${ownEmoji === emoji}" aria-label="Reaccionar ${emoji}" onclick="reactInChat(this)">${emoji}${reactions.filter(row => row.emoji === emoji).length || ""}</button>`).join("")}</div>
       <div class="advActions"><button type="button" class="btn" data-id="${esc(message.id)}" onclick="replyInChat(this.dataset.id)">Responder</button>
-      ${own && message.body ? `<button type="button" class="btn" data-id="${esc(message.id)}" onclick="changeChatMessage(this.dataset.id,false)">Editar</button>` : ""}
+      ${own && message.body && !sticker ? `<button type="button" class="btn" data-id="${esc(message.id)}" onclick="changeChatMessage(this.dataset.id,false)">Editar</button>` : ""}
       ${own ? `<button type="button" class="btn" data-id="${esc(message.id)}" onclick="changeChatMessage(this.dataset.id,true)">Eliminar</button>` : ""}
       <button type="button" class="btn" data-id="${esc(message.id)}" onclick="chatToDraft(this.dataset.id,'memory')">Crear recuerdo</button>
       <button type="button" class="btn" data-id="${esc(message.id)}" onclick="chatToDraft(this.dataset.id,'plan')">Crear plan</button></div></article>`;
@@ -82,13 +99,19 @@ function replyInChat(id, focus = true) {
   if (message && focus) $("chatBody").focus();
 }
 
-async function sendChatMessage(form) {
+async function sendChatSticker(button) {
+  const sticker = chatStickers[Number(button.dataset.index)];
+  const form = button.closest("form");
+  if (sticker && form && await sendChatMessage(form, sticker)) button.closest("details").open = false;
+}
+
+async function sendChatMessage(form, sticker = null) {
   if (!user || !couple) return;
   const input = form.querySelector("#chatBody");
   const button = form.querySelector("button[type=submit]");
   const status = form.querySelector("#chatStatus");
-  const body = input.value.trim();
-  const attachment = chatAttachment;
+  const body = sticker ? chatStickerBody(sticker) : input.value.trim();
+  const attachment = sticker ? null : chatAttachment;
   if ((!body && !attachment) || body.length > 2000 || button.disabled || chatSending || chatRecording) return;
   const account = user.id, space = couple.id;
   button.disabled = true;
@@ -112,9 +135,9 @@ async function sendChatMessage(form) {
     }).select().single();
     if (error) throw error;
     if (user?.id !== account || couple?.id !== space) return;
-    if (chatAttachment === attachment) clearChatAttachment();
+    if (attachment && chatAttachment === attachment) clearChatAttachment();
     if (form.isConnected) {
-      if (input.value.trim() === body) input.value = "";
+      if (!sticker && input.value.trim() === body) input.value = "";
       form.querySelector("#chatReplyId").value = "";
       form.querySelector("#chatReplyPreview").hidden = true;
       status.textContent = "Mensaje enviado.";
@@ -123,6 +146,7 @@ async function sendChatMessage(form) {
     refreshChatThread(true);
     if (data?.id) void createPartnerNotification({event_type:"chat_message",title:"Nuevo mensaje en Nuestro chat",body:"Abre el chat para leerlo.",target_tab:"chat",target_id:data.id});
     await advLoadAll(["chat"]);
+    return true;
   } catch {
     if (form.isConnected) status.textContent = "No se pudo enviar el mensaje. Inténtalo de nuevo.";
   } finally {
