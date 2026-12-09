@@ -148,6 +148,7 @@ async function init() {
       }
 
       if (event === "SIGNED_OUT") {
+        resetChatSession();
         authSetupUserId = null;
         user = null;
 

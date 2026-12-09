@@ -11,6 +11,8 @@ function showAdvancedTab(tab, options = {}) {
     cards = document.querySelector(".cards");
   const previousTab = advancedTab;
   advancedTab = tab;
+  if (tab === "chat") dismissChatBubble();
+  if (tab !== "chat") stopChatAudio(true);
   applyPersonalNav();
   animateNextModuleRender =
     previousTab !== tab &&

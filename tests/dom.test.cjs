@@ -535,6 +535,23 @@ const wait = () => new Promise((r) => setTimeout(r, 400));
   w.chatToDraft(firstMessage.id, "plan");
   assert.equal(w.document.getElementById("noteInput").value, firstMessage.body);
   w.closeModal();
+  w.showAdvancedTab("home");
+  w.showChatBubble({id:"partner-chat",couple_id:"pair",created_by:"user-two",body:"Hola <desde el chat>"});
+  assert.match(w.document.getElementById("chatFloatingBubble").textContent,/Hola <desde el chat>/);
+  w.showChatBubble({id:"wrong-chat",couple_id:"other",created_by:"user-two",body:"Otro espacio"});
+  assert.doesNotMatch(w.document.getElementById("chatFloatingBubble").textContent,/Otro espacio/);
+  w.showAdvancedTab("chat");
+  assert.equal(w.document.getElementById("chatFloatingBubble"),null);
+  w.setChatAttachment(new w.File(["test"],"foto.png",{type:"image/png"}));
+  await w.sendChatMessage(w.document.querySelector(".chatComposer"));
+  const attached = w.__db.couple_chat_messages.find(row=>row.attachment_kind==="image");
+  assert.match(attached.attachment_path,/^pair\/user-one\//);
+  assert.ok(w.document.querySelector(".chatImage[data-chat-media]"));
+  await w.reactInChat(w.document.querySelector('[data-emoji="❤️"]'));
+  assert.equal(w.__db.couple_chat_reactions[0].emoji,"❤️");
+  w.document.getElementById("chatSearch").value="Una respuesta";
+  w.refreshChatThread();
+  assert.equal(w.document.querySelectorAll("#chatThread .chatBubble").length,1);
   assert.deepEqual(errors, []);
   console.log(
     "PASS DOM: integrated tabs and legacy routes, photo framing, dream savings, memory edit, plan and goal operations.",

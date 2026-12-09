@@ -26,6 +26,31 @@ do $$ declare parent uuid; begin
    raise exception 'Spoofed author accepted';
  exception when insufficient_privilege then null; end;
 end $$;
+do $$ begin
+ update public.couple_chat_messages set body='not allowed' where id=current_setting('chat_test.parent')::uuid;
+ if found then raise exception 'Partner edit accepted'; end if;
+ insert into public.couple_chat_reactions(couple_id,message_id,created_by,emoji)
+ values ('21000000-0000-4000-8000-000000000081',current_setting('chat_test.parent')::uuid,auth.uid(),'❤️');
+ update public.couple_chat_reactions set emoji=null
+ where message_id=current_setting('chat_test.parent')::uuid and created_by=auth.uid();
+ if not found then raise exception 'Reaction removal failed'; end if;
+ insert into public.couple_chat_messages(couple_id,created_by,body,attachment_path,attachment_kind)
+ values ('21000000-0000-4000-8000-000000000081',auth.uid(),'',
+ '21000000-0000-4000-8000-000000000081/11000000-0000-4000-8000-000000000082/01000000-0000-4000-8000-000000000082','image');
+ begin
+ insert into public.couple_chat_messages(couple_id,created_by,body,attachment_path,attachment_kind)
+ values ('21000000-0000-4000-8000-000000000081',auth.uid(),'',
+ '21000000-0000-4000-8000-000000000081/11000000-0000-4000-8000-000000000081/01000000-0000-4000-8000-000000000082','image');
+ raise exception 'Foreign attachment accepted';
+ exception when check_violation then null; end;
+end $$;
+select set_config('request.jwt.claim.sub','11000000-0000-4000-8000-000000000081',true);
+do $$ begin
+ update public.couple_chat_messages set body='edited',edited_at=now() where id=current_setting('chat_test.parent')::uuid;
+ if not found then raise exception 'Own edit denied'; end if;
+ update public.couple_chat_messages set body='',deleted_at=now() where id=current_setting('chat_test.parent')::uuid;
+ if not found then raise exception 'Own deletion denied'; end if;
+end $$;
 select set_config('request.jwt.claim.sub','11000000-0000-4000-8000-000000000083',true);
 do $$ begin
  if exists(select 1 from public.couple_chat_messages) then raise exception 'Chat leaked'; end if;

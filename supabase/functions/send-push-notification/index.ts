@@ -98,6 +98,7 @@ Deno.serve(async (req: Request) => {
     );
     let tab = String(body.target_tab || "notifications");
     const allowedTabs = new Set([
+      "chat",
       "home",
       "vinculo",
       "aventuras",

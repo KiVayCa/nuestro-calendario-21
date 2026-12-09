@@ -129,6 +129,7 @@ async function setupAdvancedRealtime(force = false) {
     "couple_knowing_answers",
     "couple_connection",
     "couple_chat_messages",
+    "couple_chat_reactions",
     "couple_adventures",
     "couple_faith",
     "couple_future_projects",
@@ -163,6 +164,8 @@ async function setupAdvancedRealtime(force = false) {
         filter: "couple_id=eq." + couple.id,
       },
       (payload) => {
+        if (table === "couple_chat_messages" && payload.eventType === "INSERT")
+          showChatBubble(payload.new);
         if (
           table === "notifications" &&
           payload.eventType === "INSERT" &&
@@ -175,7 +178,7 @@ async function setupAdvancedRealtime(force = false) {
           if (note.event_type === "knowing_answered")
             scheduleRealtimeRefresh(false, ["knowing"]);
           if (note.event_type === "wedding_updated") scheduleRealtimeRefresh(false,["wedding","weddingItems"]);
-          if (document.visibilityState === "visible")
+          if (document.visibilityState === "visible" && note.event_type !== "chat_message")
             showAppToast(note.title || "Nueva notificación de tu pareja ❤️");
           if (
             desktopBrowserNotifications() &&

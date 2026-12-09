@@ -687,6 +687,13 @@ La prueba SQL transaccional cubre ambos miembros, suplantación, referencias
 entre espacios y acceso anónimo. Fotos, audios, reacciones y avisos push quedan
 pendientes de una entrega posterior.
 
+Segunda entrega: fotos y audios de hasta 10 MB en un bucket privado, notas de
+voz de hasta un minuto, búsqueda por texto, reacciones, edición y eliminación
+de mensajes propios. Los mensajes entrantes abren una burbuja descartable en
+otros módulos que muestra hasta tres mensajes y lleva al chat. Los avisos push
+usan texto genérico y enlazan al mensaje. La entrega física de push, el
+micrófono y el selector de archivos necesitan comprobación en los teléfonos.
+
 ### Resumen mensual detallado · 29/11/2026
 
 El resumen de Inicio conserva la foto destacada y añade listas completas de
