@@ -104,6 +104,7 @@ function renderAdvanced({ preserveInputs = false } = {}) {
     libro: renderLifeBook,
     memories: renderAdvMemories,
     chat: renderCoupleChat,
+    diario: renderDiary,
     letters: renderAdvLetters,
     capsulas: renderCapsules,
     musica: () => renderSoundtrack().replace('<div class="advCard musicPlaylist">', spotifyPanel()+spotifyConnectDeviceCard()+'<div class="advCard musicPlaylist">'),
@@ -131,6 +132,7 @@ function renderAdvanced({ preserveInputs = false } = {}) {
         control.checked = draft.checked;
     }
   }
+  if (advancedTab === "diario") filterDiaryEntries();
   if (advancedTab === "chat") {
     replyInChat($("chatReplyId").value, false);
     refreshChatThread(true);

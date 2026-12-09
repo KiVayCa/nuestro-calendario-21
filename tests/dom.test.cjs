@@ -561,6 +561,24 @@ const wait = () => new Promise((r) => setTimeout(r, 400));
   assert.equal(stickerMessage.reply_to,firstMessage.id);
   assert.match(w.document.querySelector(`[data-advanced-id="${stickerMessage.id}"] .chatSticker`).textContent,/Te amo/);
   assert.equal(w.document.getElementById("chatBody").value,"Borrador pendiente");
+  w.openDiaryEntry();
+  const diaryForm = w.document.querySelector("#diaryDate").form;
+  diaryForm.elements.namedItem("date").value = "2026-12-09";
+  diaryForm.elements.namedItem("title").value = "Una tarde juntos";
+  diaryForm.elements.namedItem("body").value = "Gracias por acompañarme.";
+  await w.saveDiaryEntry(diaryForm);
+  const diaryEntry = w.__db.couple_diary_entries[0];
+  assert.equal(diaryEntry.title, "Una tarde juntos");
+  w.showAdvancedTab("diario");
+  assert.match(w.document.querySelector(".diaryEntry").textContent, /Gracias por acompañarme/);
+  w.document.getElementById("diaryFilter").value = "2026-12-08";
+  w.filterDiaryEntries();
+  assert.equal(w.document.querySelector(".diaryEntry").hidden, true);
+  w.openDiaryEntry(diaryEntry.id);
+  const diaryEdit = w.document.querySelector("#diaryTitle").form;
+  diaryEdit.elements.namedItem("title").value = "Una tarde para recordar";
+  await w.saveDiaryEntry(diaryEdit);
+  assert.equal(w.__db.couple_diary_entries[0].title, "Una tarde para recordar");
   assert.deepEqual(errors, []);
   console.log(
     "PASS DOM: integrated tabs and legacy routes, photo framing, dream savings, memory edit, plan and goal operations.",

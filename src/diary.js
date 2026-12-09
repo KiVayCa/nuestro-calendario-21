@@ -1,0 +1,81 @@
+function renderDiary() {
+  const entries = advCache.diary.slice().sort((a, b) =>
+    b.entry_date.localeCompare(a.entry_date) || b.created_at.localeCompare(a.created_at));
+  return advHeader("Diario de pareja", "Escriban cómo vivieron el día y qué quieren recordar.", "Escribir entrada", "openDiaryEntry()") +
+    '<div class="advCard"><label for="diaryFilter">Consultar una fecha</label> <input type="date" id="diaryFilter" onchange="filterDiaryEntries()">' +
+    '<p id="diaryEmpty" class="advEmpty" role="status" ' + (entries.length ? "hidden" : "") + '>No hay entradas para mostrar.</p>' +
+    entries.map(entry => {
+      const own = entry.created_by === user?.id;
+      const author = own ? "Tú" : coupleProfiles.find(profile => profile.user_id === entry.created_by)?.display_name || "Tu pareja";
+      return `<article class="advCard diaryEntry" data-date="${esc(entry.entry_date)}">
+        <div class="advMeta">${esc(dateES(entry.entry_date))} · ${esc(author)}</div>
+        <h3>${esc(entry.title)}</h3><p style="white-space:pre-wrap;overflow-wrap:anywhere">${esc(entry.body)}</p>
+        ${own ? `<div class="advActions"><button type="button" class="btn" data-id="${esc(entry.id)}" onclick="openDiaryEntry(this.dataset.id)">Editar</button><button type="button" class="btn danger" data-id="${esc(entry.id)}" onclick="deleteDiaryEntry(this)">Eliminar</button></div>` : ""}
+      </article>`;
+    }).join("") + "</div>";
+}
+
+function filterDiaryEntries() {
+  const date = $("diaryFilter")?.value;
+  const entries = [...document.querySelectorAll(".diaryEntry")];
+  for (const entry of entries) entry.hidden = Boolean(date && entry.dataset.date !== date);
+  if ($("diaryEmpty")) $("diaryEmpty").hidden = entries.some(entry => !entry.hidden);
+}
+
+function openDiaryEntry(id) {
+  const entry = id ? advCache.diary.find(row => row.id === id && row.created_by === user?.id) : null;
+  if (id && !entry) return;
+  openAdvModal(entry ? "Editar entrada" : "Nueva entrada", `<form class="advForm" onsubmit="event.preventDefault();saveDiaryEntry(this)" data-id="${esc(entry?.id || "")}">
+    <p class="advMeta">Al guardar, tu pareja también podrá leer esta entrada.</p>
+    <label for="diaryDate">Fecha</label><input id="diaryDate" name="date" type="date" required value="${esc(entry?.entry_date || $("diaryFilter")?.value || localISODate())}">
+    <label for="diaryTitle">Título</label><input id="diaryTitle" name="title" required maxlength="120" value="${esc(entry?.title || "")}">
+    <label for="diaryBody">Reflexión</label><textarea id="diaryBody" name="body" rows="7" required maxlength="5000" placeholder="¿Qué agradezco de hoy?">${esc(entry?.body || "")}</textarea>
+    <button type="submit" class="btn primary">Guardar entrada</button><p role="status"></p></form>`);
+}
+
+async function saveDiaryEntry(form) {
+  const account = user?.id, space = couple?.id;
+  const button = form.querySelector("button");
+  const status = form.querySelector("[role=status]");
+  if (!account || !space || button.disabled) return;
+  const entry = {entry_date:form.elements.namedItem("date").value, title:form.elements.namedItem("title").value.trim(), body:form.elements.namedItem("body").value.trim()};
+  if (!entry.entry_date || !entry.title || !entry.body) {
+    status.textContent = "Completa la fecha, el título y la reflexión.";
+    return;
+  }
+  const id = form.dataset.id;
+  button.disabled = true;
+  try {
+    const table = sb.from("couple_diary_entries");
+    const query = id ? table.update(entry).eq("id", id).eq("couple_id", space) :
+      table.insert({...entry, couple_id:space, created_by:account});
+    const {error} = await query.select("id").single();
+    if (error) throw error;
+    if (user?.id !== account || couple?.id !== space) return;
+    if (form.isConnected) closeAdvModal();
+    if ($("diaryFilter")?.value) $("diaryFilter").value = entry.entry_date;
+    await advLoadAll(["diary"]);
+    showAppToast("Entrada guardada.");
+  } catch {
+    if (form.isConnected) status.textContent = "No se pudo guardar. Puedes volver a intentarlo.";
+  } finally {
+    button.disabled = false;
+  }
+}
+
+async function deleteDiaryEntry(button) {
+  const account = user?.id, space = couple?.id, id = button.dataset.id;
+  if (button.disabled || !space || !advCache.diary.some(entry => entry.id === id && entry.created_by === account)) return;
+  button.disabled = true;
+  try {
+    if (!await appConfirm("¿Eliminar esta entrada del diario compartido?", "Eliminar entrada") ||
+        user?.id !== account || couple?.id !== space) return;
+    const {error} = await sb.from("couple_diary_entries").delete().eq("id", id).eq("couple_id", space).select("id").single();
+    if (error) throw error;
+    if (user?.id === account && couple?.id === space) await advLoadAll(["diary"]);
+  } catch {
+    showAppToast("No se pudo eliminar la entrada.");
+  } finally {
+    button.disabled = false;
+  }
+}

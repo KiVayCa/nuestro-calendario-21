@@ -765,3 +765,9 @@ notificaciones, consumo de batería, Spotify Connect y gestos en los teléfonos.
 15 Experiencia Android. **Antes de iniciar fase 15, recordar a Nicolás que
 quiere revisar y proponer mejoras adicionales de Android.** No iniciar esa
 fase sin conversar esos ajustes con él.
+
+### Fase 17 — Diario de pareja
+
+- Diario compartido con entradas por fecha, título y reflexión. Ambos integrantes pueden leerlas y cada autor puede editar o eliminar las suyas.
+- El diario usa la navegación, los temas y la personalización existentes. Está disponible desde Más y se puede añadir a la barra de módulos.
+- La migración `couple_diary_entries` aplica permisos por pareja y autor e incluye el diario en la sincronización en tiempo real.

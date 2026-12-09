@@ -23,7 +23,7 @@ test("personalization normalizes lists and preserves required modules", () => {
   const c=context("src/personalization.js");
   const p=c.normalizePersonalPreferences({module_order:["fe","fe","unknown"],hidden_modules:["home","calendar","settings","letters","unknown"],shortcuts:["fe","calendar","story","goals","budget","places","letters"],home_sections:[],density:"compact",text_size:"large",motion:"reduced"});
   assert.equal(p.module_order[0],"fe");
-  assert.equal(new Set(p.module_order).size,25);
+  assert.equal(new Set(p.module_order).size,26);
   assert.ok(p.module_order.includes("chat"));
   assert.ok(p.module_order.includes('libro'));
   assert.ok(p.module_order.includes("matrimonio"));
