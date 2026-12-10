@@ -1,3 +1,21 @@
+function openCalendarDiary(date, write = false) {
+  if (!date || dateKeyLocal(parseDateOnly(date)) !== date) return;
+  showAdvancedTab("diario");
+  $("diaryFilter").value = date;
+  filterDiaryEntries();
+  if (write) openDiaryEntry();
+}
+
+function writeDiaryFromPlanDate() {
+  const date = $("date");
+  if (!date.value || !date.checkValidity()) {
+    date.reportValidity();
+    return;
+  }
+  closeModal();
+  openCalendarDiary(date.value, true);
+}
+
 function diaryAuthor(entry) {
   if (entry.created_by === user?.id) return "Tú";
   return coupleProfiles.find(profile => profile.user_id === entry.created_by)?.display_name || "Tu pareja";

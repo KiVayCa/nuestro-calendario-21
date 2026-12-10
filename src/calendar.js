@@ -49,6 +49,7 @@ function render() {
   const start = (first.getDay() + 6) % 7;
 
   let html = "";
+  const diaryDates = new Set(advCache.diary.map(entry => entry.entry_date));
 
   for (let i = 0; i < 42; i++) {
     const d = new Date(y, m, i - start + 1);
@@ -74,6 +75,9 @@ function render() {
         <b class="${restDay ? "calendarRestNumber" : ""}"${restDay ? ` title="${escapeHtml(holiday.length ? holiday.join(" · ") : "Domingo")}"` : ""}>
           ${d.getDate()}
         </b>
+        ${diaryDates.has(k) ? `<button type="button" class="calendarDiaryMarker" data-diary-date="${k}"
+          aria-label="Ver diario del ${esc(formatDate(k))}" title="Ver diario del día"
+          onclick="event.stopPropagation();openCalendarDiary(this.dataset.diaryDate)">📖</button>` : ""}
         ${holiday.length ? `<button type="button" class="calendarHolidayLabel" onclick="event.stopPropagation();openCalendarHoliday('${k}')" aria-label="Ver festivo: ${escapeHtml(holiday.join(" · "))}" title="${escapeHtml(holiday.join(" · "))}">${escapeHtml(holiday.join(" · "))}</button>` : ""}
 
         ${events
@@ -477,7 +481,7 @@ function openCalendarHoliday(date) {
   const holidays = colombianHolidayNames(parseDateOnly(date));
   if (!holidays.length) return;
   const details = holidays.map(name => `<section class="calendarHolidayDetail"><h3>${escapeHtml(name)}</h3><p>${escapeHtml(COLOMBIAN_HOLIDAY_DESCRIPTIONS[name])}</p></section>`).join("");
-  openAdvModal("🇨🇴 Día festivo en Colombia", `<p class="advMeta">${escapeHtml(formatDate(date))}</p>${details}<p class="advMeta">Día de descanso según el calendario nacional de Colombia.</p><button type="button" class="btn primary" onclick="closeAdvModal();openModal('${date}')">+ Agregar plan para este día</button>`);
+  openAdvModal("🇨🇴 Día festivo en Colombia", `<p class="advMeta">${escapeHtml(formatDate(date))}</p>${details}<p class="advMeta">Día de descanso según el calendario nacional de Colombia.</p><button type="button" class="btn primary" onclick="closeAdvModal();openModal('${date}')">+ Agregar plan para este día</button> <button type="button" class="btn" onclick="closeAdvModal();openCalendarDiary('${date}',true)">📖 Escribir en el diario</button>`);
 }
 
 function showPlanModal() {
@@ -516,6 +520,7 @@ function openModal(d) {
   resetRecurrenceFields(d || iso(view));
 
   $("modal").dataset.editingId = "";
+  $("diaryFromPlanDate").hidden = false;
 
   showPlanModal();
 }
@@ -544,6 +549,7 @@ function openEditModal(plan) {
   setRecurrenceFields(plan);
 
   $("modal").dataset.editingId = plan.id;
+  $("diaryFromPlanDate").hidden = true;
 
   showPlanModal();
 }

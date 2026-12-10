@@ -694,6 +694,16 @@ const wait = () => new Promise((r) => setTimeout(r, 400));
   perspectiveSearch.value = "las risas";
   w.filterDiaryEntries();
   assert.equal(partnerCard().hidden, false);
+  w.navigateToItem("calendar", null, partnerEntry.entry_date);
+  const diaryMarker = w.document.querySelector(`[data-diary-date="${partnerEntry.entry_date}"]`);
+  assert.ok(diaryMarker);
+  w.openCalendarDiary(diaryMarker.dataset.diaryDate);
+  assert.equal(w.document.getElementById("diaryFilter").value, partnerEntry.entry_date);
+  assert.equal(partnerCard().hidden, false);
+  w.showAdvancedTab("calendar");
+  w.openModal("2026-12-21");
+  w.writeDiaryFromPlanDate();
+  assert.equal(w.document.getElementById("diaryDate").value, "2026-12-21");
   assert.deepEqual(errors, []);
   console.log(
     "PASS DOM: integrated tabs and legacy routes, photo framing, dream savings, memory edit, plan and goal operations.",

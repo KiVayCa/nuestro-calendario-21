@@ -843,3 +843,9 @@ quitarla. Ambas reflexiones aparecen juntas y se incluyen en la búsqueda del
 diario. El autor de la entrada recibe confirmación antes de borrar una
 entrada con dos reflexiones. Pruebas DOM de creación, edición y búsqueda, y
 prueba SQL de permisos en TEST. Entrega web con migración, sin APK nueva.
+
+### Diario desde el calendario
+
+Un indicador 📖 abre las reflexiones de una fecha. Desde el formulario de plan
+nuevo o desde un festivo se puede ir al diario a escribir con la fecha
+preseleccionada. Validación DOM de ambos accesos. Entrega web sin migración ni APK.
