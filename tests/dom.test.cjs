@@ -581,6 +581,23 @@ const wait = () => new Promise((r) => setTimeout(r, 400));
   assert.equal(stickerMessage.reply_to,firstMessage.id);
   assert.match(w.document.querySelector(`[data-advanced-id="${stickerMessage.id}"] .chatSticker`).textContent,/Te amo/);
   assert.equal(w.document.getElementById("chatBody").value,"Borrador pendiente");
+  assert.equal(w.document.querySelector(".chatReadReceipt"), null);
+  firstMessage.read_at = firstMessage.created_at;
+  const incoming = { id: "receipt-partner", couple_id: "pair", created_by: "user-two",
+    body: "Mensaje para confirmar lectura", created_at: firstMessage.created_at };
+  const offscreen = { ...incoming, id: "receipt-offscreen" };
+  w.__db.couple_chat_messages.push(incoming, offscreen);
+  await w.advLoadAll(["chat"]);
+  const receiptThread = w.document.getElementById("chatThread");
+  receiptThread.getBoundingClientRect = () => ({ top: 100, bottom: 250 });
+  receiptThread.querySelector('[data-advanced-id="receipt-partner"]').getBoundingClientRect =
+    () => ({ top: 120, bottom: 150 });
+  receiptThread.querySelector('[data-advanced-id="receipt-offscreen"]').getBoundingClientRect =
+    () => ({ top: 260, bottom: 290 });
+  await w.markVisibleChatRead();
+  assert.ok(incoming.read_at);
+  assert.equal(offscreen.read_at, undefined);
+  assert.match(w.document.querySelector(".chatReadReceipt").textContent, /Visto/);
   w.openDiaryEntry();
   const diaryForm = w.document.querySelector("#diaryDate").form;
   diaryForm.elements.namedItem("date").value = "2026-12-09";

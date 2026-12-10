@@ -2040,3 +2040,10 @@ body[data-personal-motion="reduced"] .advTab::after{display:none!important}
   margin-bottom: 8px;
   border: 0;
 }
+
+.chatReadReceipt {
+  margin-inline-start: 4px;
+  color: var(--ink);
+  font-weight: 700;
+  white-space: nowrap;
+}

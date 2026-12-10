@@ -785,3 +785,11 @@ carga de reacciones y el estado del aviso. Entrega web, sin migración ni APK.
 Los emojis y stickers se abren desde la carita del compositor. Cada mensaje
 tiene un selector de reacciones y un menú con sus acciones. Las reacciones
 existentes permanecen visibles en el selector cerrado. Entrega web, sin APK.
+
+### Vistos del chat
+
+Los mensajes propios muestran «✓✓ Visto» cuando el otro integrante los ve
+dentro del chat. La confirmación solo se registra con la pestaña visible y
+el mensaje dentro del área visible. Se sincroniza por el canal de chat
+existente. Validación de permisos en TEST con dos miembros y un tercero.
+Entrega web con migración, sin APK nueva.

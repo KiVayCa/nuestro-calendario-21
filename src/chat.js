@@ -20,10 +20,11 @@ const chatMediaTypes = new Map([
 const chatSignedMedia = new Map();
 let chatAttachment = null, chatRecording = null, chatAudioRequest = 0, chatSending = false;
 let chatBubbleMessages = [], chatBubbleTimer;
+let chatReadTimer, chatReadPending = false;
 
 function renderCoupleChat() {
   return advHeader("Nuestro chat", "La conversación de ustedes dos.") +
-    '<section class="advCard coupleChat" aria-label="Conversación"><label class="chatSearch">Buscar mensajes<input id="chatSearch" type="search" placeholder="Buscar en la conversación" oninput="refreshChatThread()"></label><div id="chatThread" role="log" aria-label="Mensajes">' +
+    '<section class="advCard coupleChat" aria-label="Conversación"><label class="chatSearch">Buscar mensajes<input id="chatSearch" type="search" placeholder="Buscar en la conversación" oninput="refreshChatThread()"></label><div id="chatThread" onscroll="scheduleChatRead()" role="log" aria-label="Mensajes">' +
     chatMessageCards() + '</div><form class="chatComposer" onsubmit="event.preventDefault();sendChatMessage(this)">' +
     '<input type="hidden" id="chatReplyId"><div id="chatReplyPreview" hidden></div>' +
     '<label for="chatBody">Mensaje</label><textarea id="chatBody" rows="3" maxlength="2000" placeholder="Escribe un mensaje"></textarea>' +
@@ -63,8 +64,8 @@ function chatMessageCards(query = "") {
     const media = message.attachment_path ? (message.attachment_kind === "image" ?
       `<img class="chatImage" alt="Foto del chat" loading="lazy" data-chat-media="${esc(message.attachment_path)}">` :
       `<audio controls preload="none" aria-label="Audio del chat" data-chat-media="${esc(message.attachment_path)}"></audio>`) : "";
-    return `<article class="chatBubble ${own ? "chatOwn" : ""}" data-advanced-id="${esc(message.id)}">
-      <small>${esc(author)} · ${esc(time)}${message.edited_at ? " · Editado" : ""}</small>
+    return `<article class="chatBubble ${own ? "chatOwn" : ""}" data-advanced-id="${esc(message.id)}"${!own && !message.read_at ? ' data-chat-unread' : ''}>
+      <small>${esc(author)} · ${esc(time)}${message.edited_at ? " · Editado" : ""}${own && message.read_at ? ' <span class="chatReadReceipt">✓✓ Visto</span>' : ""}</small>
       ${reply ? `<blockquote>${esc(chatSnippet(reply).slice(0, 150))}</blockquote>` : ""}
       ${sticker ? `<div class="chatSticker"><span aria-hidden="true">${sticker[0]}</span><strong>${esc(sticker[1])}</strong></div>` : message.body ? `<p>${esc(message.body)}</p>` : ""}${media}
       <div class="chatMessageControls">
@@ -98,6 +99,53 @@ function refreshChatThread(scrollToLatest = false) {
   }
   updateChatAttachmentLabel();
   if (follow) thread.scrollTop = thread.scrollHeight;
+  scheduleChatRead();
+}
+
+function scheduleChatRead() {
+  clearTimeout(chatReadTimer);
+  if (advancedTab === "chat" && document.visibilityState === "visible") {
+    chatReadTimer = setTimeout(markVisibleChatRead, 250);
+  }
+}
+
+document.addEventListener("visibilitychange", scheduleChatRead);
+window.addEventListener("scroll", scheduleChatRead, { passive: true });
+window.addEventListener("resize", scheduleChatRead);
+
+async function markVisibleChatRead() {
+  const thread = $("chatThread");
+  const space = couple?.id;
+  const account = user?.id;
+  if (!thread || !space || !account || advancedTab !== "chat" ||
+      document.visibilityState !== "visible" || chatReadPending) return;
+  const bounds = thread.getBoundingClientRect();
+  const top = Math.max(0, bounds.top);
+  const bottom = Math.min(window.innerHeight, bounds.bottom);
+  if (top >= bottom) return;
+  const ids = [...thread.querySelectorAll("[data-chat-unread]")].filter(card => {
+    const rect = card.getBoundingClientRect();
+    return rect.top < bottom && rect.bottom > top;
+  }).map(card => card.dataset.advancedId);
+  if (!ids.length) return;
+  const batch = ids.slice(0, 100);
+  chatReadPending = true;
+  try {
+    const {error} = await sb.rpc("mark_couple_chat_read", {
+      p_couple_id: space,
+      p_message_ids: batch,
+    });
+    if (error || user?.id !== account || couple?.id !== space) return;
+    const readIds = new Set(batch);
+    for (const card of $("chatThread")?.querySelectorAll("[data-chat-unread]") || []) {
+      if (readIds.has(card.dataset.advancedId)) card.removeAttribute("data-chat-unread");
+    }
+    scheduleChatRead();
+  } catch {
+    // A later refresh or scroll retries the receipt.
+  } finally {
+    chatReadPending = false;
+  }
 }
 
 function replyInChat(id, focus = true) {

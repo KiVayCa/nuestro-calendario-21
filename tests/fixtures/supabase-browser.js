@@ -165,6 +165,13 @@
   const client = {
     from: (table) => new Query(table),
     rpc: (name, args) => {
+      if (name === "mark_couple_chat_read") {
+        for (const message of db.couple_chat_messages || []) {
+          if (message.couple_id === args.p_couple_id && message.created_by !== me.id &&
+              args.p_message_ids.includes(message.id)) message.read_at ||= now;
+        }
+        return { error: null };
+      }
       if (name === "monthly_goal_progress") return {data:[{goal_id:"goal-one",change:50}],error:null};
       if (name === "list_couple_letters") return new Query("love_letters").eq("couple_id", args.p_couple_id);
       if (name === "create_couple_capsule") {
