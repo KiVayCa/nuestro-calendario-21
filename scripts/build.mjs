@@ -58,7 +58,10 @@ const sources = [
 const chunks = await Promise.all(
   sources.map((name) => readFile(`src/${name}.js`, "utf8")),
 );
-const bundle = chunks
+const webmDuration = await readFile(
+  "node_modules/fix-webm-duration/fix-webm-duration.js", "utf8",
+);
+const bundle = webmDuration + "\n;\n" + chunks
   .map((source, index) => `// src/${sources[index]}.js\n${source}`)
   .join("\n");
 new Script(bundle, { filename: "app.js" });

@@ -310,7 +310,11 @@ function updateChatAttachmentLabel() {
   const label = $("chatAttachmentLabel"), remove = $("chatRemoveAttachment"), record = $("chatRecord");
   if (label) label.textContent = chatAttachment?.file.name || "";
   if (remove) remove.hidden = !chatAttachment;
-  if (record) record.textContent = chatRecording ? "⏹ Detener grabación" : "🎙 Grabar audio";
+  if (record) {
+    record.disabled = chatRecording?.stoppedAt != null;
+    record.textContent = record.disabled ? "Preparando audio…" :
+      chatRecording ? "⏹ Detener grabación" : "🎙 Grabar audio";
+  }
 }
 
 function clearChatAttachment() {
@@ -353,11 +357,28 @@ async function toggleChatAudio() {
     const type = ["audio/webm", "audio/mp4", "audio/ogg"].find(value => MediaRecorder.isTypeSupported(value));
     if (!type) throw new Error("Formato de grabación no disponible");
     const recorder = new MediaRecorder(stream, {mimeType:type}), chunks = [];
-    const recording = {recorder, stream, discard:false, timer:null};
+    const recording = {recorder, stream, startAt:performance.now(), stoppedAt:null, timer:null};
     recorder.ondataavailable = event => { if (event.data.size) chunks.push(event.data); };
-    recorder.onstop = () => {
-      if (!recording.discard && request === chatAudioRequest && chunks.length)
-        setChatAttachment(new File(chunks, "Nota de voz." + type.split("/")[1], {type}));
+    recorder.onstop = async () => {
+      const end = recording.stoppedAt ?? performance.now();
+      clearTimeout(recording.timer);
+      stream.getTracks().forEach(track => track.stop());
+      try {
+        if (request !== chatAudioRequest || !chunks.length) return;
+        const audio = new Blob(chunks, {type});
+        const duration = Math.max(1, Math.round(end - recording.startAt));
+        const file = type === "audio/webm"
+          ? await ysFixWebmDuration(audio, duration, {logger:false})
+          : audio;
+        if (request === chatAudioRequest) {
+          setChatAttachment(new File([file], "Nota de voz." + type.split("/")[1], {type}));
+        }
+      } finally {
+        if (chatRecording === recording) {
+          chatRecording = null;
+          updateChatAttachmentLabel();
+        }
+      }
     };
     recorder.onerror = () => {
       if (chatRecording === recording) stopChatAudio(true);
@@ -377,8 +398,12 @@ function stopChatAudio(discard) {
   if (discard) chatAudioRequest++;
   const recording = chatRecording;
   if (!recording) return;
-  chatRecording = null;
-  recording.discard = discard;
+  if (discard) chatRecording = null;
+  if (recording.stoppedAt != null) {
+    updateChatAttachmentLabel();
+    return;
+  }
+  recording.stoppedAt = performance.now();
   clearTimeout(recording.timer);
   if (recording.recorder.state !== "inactive") recording.recorder.stop();
   recording.stream.getTracks().forEach(track => track.stop());

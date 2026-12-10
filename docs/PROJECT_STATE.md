@@ -799,3 +799,12 @@ en pantalla al desplazarse o cambiar el tamaño de la vista. Las recargas
 conservan la posición al consultar mensajes anteriores. La prueba DOM cubre
 texto, sticker, foto y audio visibles y un mensaje fuera de pantalla.
 Corrección web sin migración adicional ni APK.
+
+### Duración de notas de voz
+
+La grabación usa un reloj monotónico y completa el metadato de duración al
+guardar un WebM generado por MediaRecorder. El envío espera a que el archivo
+esté listo. Prueba con un WebM de cuatro segundos sin duración declarada
+confirma que el archivo corregido informa 4,000 segundos y conserva todas las
+muestras decodificadas. El ajuste se aplica al grabar notas nuevas. Entrega
+web sin migración ni APK. Pendiente prueba física con micrófono en Android.
