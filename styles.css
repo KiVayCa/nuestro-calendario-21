@@ -2059,3 +2059,14 @@ body[data-personal-motion="reduced"] .advTab::after{display:none!important}
   white-space: normal;
   overflow-wrap: anywhere;
 }
+
+.diaryFilters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+.diaryFilters label { display: grid; gap: 4px; min-width: 0; }
+.diaryFilters label:first-child { flex: 1 1 15rem; }
+.diaryReflection { white-space: pre-wrap; overflow-wrap: anywhere; }

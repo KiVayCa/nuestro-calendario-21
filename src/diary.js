@@ -8,7 +8,10 @@ function renderDiary() {
     b.entry_date.localeCompare(a.entry_date) || b.created_at.localeCompare(a.created_at));
   return advHeader("Diario de pareja", "Escriban cómo vivieron el día y qué quieren recordar.", "Escribir entrada", "openDiaryEntry()") +
     renderDiaryAnniversaries(entries, advCache.memories) +
-    '<div class="advCard"><label for="diaryFilter">Consultar una fecha</label> <input type="date" id="diaryFilter" onchange="filterDiaryEntries()">' +
+    `<div class="advCard"><div class="diaryFilters">
+      <label for="diarySearch">Buscar en el diario<input type="search" id="diarySearch" placeholder="Título o reflexión" oninput="filterDiaryEntries()"></label>
+      <label for="diaryFilter">Consultar una fecha<input type="date" id="diaryFilter" onchange="filterDiaryEntries()"></label>
+    </div>` +
     '<p id="diaryEmpty" class="advEmpty" role="status" ' + (entries.length ? "hidden" : "") + '>No hay entradas para mostrar.</p>' +
     entries.map(entry => {
       const own = entry.created_by === user?.id;
@@ -16,7 +19,7 @@ function renderDiary() {
       const plan = plans.find(item => item.id === entry.plan_id);
       return `<article class="advCard diaryEntry" data-advanced-id="${esc(entry.id)}" data-date="${esc(entry.entry_date)}">
         <div class="advMeta">${esc(dateES(entry.entry_date))} · ${esc(diaryAuthor(entry))}</div>
-        <h3>${esc(entry.title)}</h3><p style="white-space:pre-wrap;overflow-wrap:anywhere">${esc(entry.body)}</p>
+        <h3>${esc(entry.title)}</h3><p class="diaryReflection">${esc(entry.body)}</p>
         ${memory || plan ? `<div class="advActions">
           ${memory ? `<button type="button" class="btn" data-diary-memory="${esc(memory.id)}" onclick="navigateToItem('memories',this.dataset.diaryMemory)">📸 ${esc(memory.title)}</button>` : ""}
           ${plan ? `<button type="button" class="btn" data-diary-plan="${esc(plan.id)}" onclick="navigateToItem('calendar',this.dataset.diaryPlan)">🗓️ ${esc(plan.title)}</button>` : ""}
@@ -48,8 +51,16 @@ function renderDiaryAnniversaries(entries, memories, today = countdownToday()) {
 function filterDiaryEntries() {
   const date = $("diaryFilter")?.value;
   const entries = [...document.querySelectorAll(".diaryEntry")];
-  for (const entry of entries) entry.hidden = Boolean(date && entry.dataset.date !== date);
-  if ($("diaryEmpty")) $("diaryEmpty").hidden = entries.some(entry => !entry.hidden);
+  const query = storySearch($("diarySearch")?.value.trim());
+  for (const entry of entries) {
+    const text = entry.querySelector("h3").textContent + " " + entry.querySelector(".diaryReflection").textContent;
+    entry.hidden = Boolean((date && entry.dataset.date !== date) || (query && !storySearch(text).includes(query)));
+  }
+  const empty = $("diaryEmpty");
+  if (empty) {
+    empty.hidden = entries.some(entry => !entry.hidden);
+    empty.textContent = query || date ? "No hay entradas que coincidan." : "No hay entradas para mostrar.";
+  }
 }
 
 function openDiaryEntry(id) {

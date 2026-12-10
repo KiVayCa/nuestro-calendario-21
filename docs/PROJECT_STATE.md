@@ -829,3 +829,9 @@ El resumen mensual incluye una sección para las entradas del Diario de pareja,
 con fecha, autor y una vista previa. Cada fila abre la reflexión completa. La
 prueba DOM cubre el filtro por mes y la navegación al diario. Entrega web sin
 migración ni APK nueva.
+
+### Búsqueda en el Diario de pareja
+
+El buscador filtra por título y texto sin distinguir mayúsculas ni tildes y
+se puede combinar con el filtro por fecha. Validación DOM de coincidencias,
+estado vacío y combinación de filtros. Entrega web sin migración ni APK.
