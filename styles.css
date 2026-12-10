@@ -2070,3 +2070,12 @@ body[data-personal-motion="reduced"] .advTab::after{display:none!important}
 .diaryFilters label { display: grid; gap: 4px; min-width: 0; }
 .diaryFilters label:first-child { flex: 1 1 15rem; }
 .diaryReflection { white-space: pre-wrap; overflow-wrap: anywhere; }
+
+.diarySecondVoice {
+  border-inline-start: 3px solid var(--rose);
+  border-radius: 8px;
+  background: var(--soft);
+  padding: 10px 14px;
+  margin-block: 12px;
+}
+.diarySecondVoice p:last-child { margin-bottom: 0; }

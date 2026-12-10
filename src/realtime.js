@@ -130,6 +130,7 @@ async function setupAdvancedRealtime(force = false) {
     "couple_connection",
     "couple_chat_messages",
     "couple_diary_entries",
+    "couple_diary_voices",
     "couple_chat_reactions",
     "couple_adventures",
     "couple_faith",

@@ -835,3 +835,11 @@ migración ni APK nueva.
 El buscador filtra por título y texto sin distinguir mayúsculas ni tildes y
 se puede combinar con el filtro por fecha. Validación DOM de coincidencias,
 estado vacío y combinación de filtros. Entrega web sin migración ni APK.
+
+### Entradas a dos voces
+
+La pareja de quien creó la entrada puede añadir una perspectiva, editarla o
+quitarla. Ambas reflexiones aparecen juntas y se incluyen en la búsqueda del
+diario. El autor de la entrada recibe confirmación antes de borrar una
+entrada con dos reflexiones. Pruebas DOM de creación, edición y búsqueda, y
+prueba SQL de permisos en TEST. Entrega web con migración, sin APK nueva.

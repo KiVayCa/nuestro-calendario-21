@@ -671,6 +671,29 @@ const wait = () => new Promise((r) => setTimeout(r, 400));
   w.openMonthlyRecapItem(diaryRecapItem);
   await new Promise(resolve => w.requestAnimationFrame(resolve));
   assert.ok(w.document.querySelector(".diaryEntry.item-highlight"));
+  const partnerEntry = { ...diaryEntry, id: "partner-diary", created_by: "user-two",
+    title: "Un día compartido", body: "La reflexión inicial" };
+  w.__db.couple_diary_entries.push(partnerEntry);
+  await w.advLoadAll(["diary"]);
+  const partnerCard = () => w.document.querySelector('[data-advanced-id="partner-diary"]');
+  assert.match(partnerCard().textContent, /Añadir mi perspectiva/);
+  assert.equal(w.document.querySelector(`[data-advanced-id="${diaryEntry.id}"] [data-entry]`), null);
+  w.openDiaryVoice(partnerEntry.id);
+  let voiceForm = w.document.querySelector("#diaryVoiceBody").form;
+  voiceForm.elements.namedItem("body").value = "Yo recuerdo especialmente la música.";
+  await w.saveDiaryVoice(voiceForm);
+  assert.equal(w.__db.couple_diary_voices[0].entry_id, partnerEntry.id);
+  assert.match(partnerCard().querySelector(".diarySecondVoice").textContent, /especialmente la música/);
+  w.openDiaryVoice(partnerEntry.id);
+  voiceForm = w.document.querySelector("#diaryVoiceBody").form;
+  voiceForm.elements.namedItem("body").value = "También recuerdo las risas.";
+  await w.saveDiaryVoice(voiceForm);
+  assert.equal(w.__db.couple_diary_voices.length, 1);
+  assert.match(partnerCard().querySelector(".diarySecondVoice").textContent, /recuerdo las risas/);
+  const perspectiveSearch = w.document.getElementById("diarySearch");
+  perspectiveSearch.value = "las risas";
+  w.filterDiaryEntries();
+  assert.equal(partnerCard().hidden, false);
   assert.deepEqual(errors, []);
   console.log(
     "PASS DOM: integrated tabs and legacy routes, photo framing, dream savings, memory edit, plan and goal operations.",

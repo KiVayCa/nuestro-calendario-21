@@ -4,6 +4,7 @@ function diaryAuthor(entry) {
 }
 
 function renderDiary() {
+  const voices = new Map(advCache.diaryVoices.map(voice => [voice.entry_id, voice]));
   const entries = advCache.diary.slice().sort((a, b) =>
     b.entry_date.localeCompare(a.entry_date) || b.created_at.localeCompare(a.created_at));
   return advHeader("Diario de pareja", "Escriban cómo vivieron el día y qué quieren recordar.", "Escribir entrada", "openDiaryEntry()") +
@@ -15,14 +16,23 @@ function renderDiary() {
     '<p id="diaryEmpty" class="advEmpty" role="status" ' + (entries.length ? "hidden" : "") + '>No hay entradas para mostrar.</p>' +
     entries.map(entry => {
       const own = entry.created_by === user?.id;
+      const voice = voices.get(entry.id);
       const memory = advCache.memories.find(item => item.id === entry.memory_id);
       const plan = plans.find(item => item.id === entry.plan_id);
       return `<article class="advCard diaryEntry" data-advanced-id="${esc(entry.id)}" data-date="${esc(entry.entry_date)}">
         <div class="advMeta">${esc(dateES(entry.entry_date))} · ${esc(diaryAuthor(entry))}</div>
         <h3>${esc(entry.title)}</h3><p class="diaryReflection">${esc(entry.body)}</p>
+        ${voice ? `<section class="diarySecondVoice" aria-label="Segunda voz">
+          <strong>${esc(voice.created_by === user?.id ? "Tu perspectiva" : "Perspectiva de " + diaryAuthor(voice))}</strong>
+          <p class="diaryReflection">${esc(voice.body)}</p>
+        </section>` : ""}
         ${memory || plan ? `<div class="advActions">
           ${memory ? `<button type="button" class="btn" data-diary-memory="${esc(memory.id)}" onclick="navigateToItem('memories',this.dataset.diaryMemory)">📸 ${esc(memory.title)}</button>` : ""}
           ${plan ? `<button type="button" class="btn" data-diary-plan="${esc(plan.id)}" onclick="navigateToItem('calendar',this.dataset.diaryPlan)">🗓️ ${esc(plan.title)}</button>` : ""}
+        </div>` : ""}
+        ${!own && (!voice || voice.created_by === user?.id) ? `<div class="advActions">
+          <button type="button" class="btn" data-entry="${esc(entry.id)}" onclick="openDiaryVoice(this.dataset.entry)">${voice ? "Editar mi perspectiva" : "Añadir mi perspectiva"}</button>
+          ${voice ? `<button type="button" class="btn danger" data-id="${esc(voice.id)}" onclick="deleteDiaryVoice(this)">Quitar mi perspectiva</button>` : ""}
         </div>` : ""}
         ${own ? `<div class="advActions"><button type="button" class="btn" data-id="${esc(entry.id)}" onclick="openDiaryEntry(this.dataset.id)">Editar</button><button type="button" class="btn danger" data-id="${esc(entry.id)}" onclick="deleteDiaryEntry(this)">Eliminar</button></div>` : ""}
       </article>`;
@@ -53,7 +63,7 @@ function filterDiaryEntries() {
   const entries = [...document.querySelectorAll(".diaryEntry")];
   const query = storySearch($("diarySearch")?.value.trim());
   for (const entry of entries) {
-    const text = entry.querySelector("h3").textContent + " " + entry.querySelector(".diaryReflection").textContent;
+    const text = [...entry.querySelectorAll("h3, .diaryReflection")].map(part => part.textContent).join(" ");
     entry.hidden = Boolean((date && entry.dataset.date !== date) || (query && !storySearch(text).includes(query)));
   }
   const empty = $("diaryEmpty");
@@ -126,13 +136,76 @@ async function deleteDiaryEntry(button) {
   if (button.disabled || !space || !advCache.diary.some(entry => entry.id === id && entry.created_by === account)) return;
   button.disabled = true;
   try {
-    if (!await appConfirm("¿Eliminar esta entrada del diario compartido?", "Eliminar entrada") ||
+    const warning = advCache.diaryVoices.some(voice => voice.entry_id === id)
+      ? "¿Eliminar esta entrada del diario y las dos reflexiones que contiene?"
+      : "¿Eliminar esta entrada del diario compartido?";
+    if (!await appConfirm(warning, "Eliminar entrada") ||
         user?.id !== account || couple?.id !== space) return;
     const {error} = await sb.from("couple_diary_entries").delete().eq("id", id).eq("couple_id", space).select("id").single();
     if (error) throw error;
-    if (user?.id === account && couple?.id === space) await advLoadAll(["diary"]);
+    if (user?.id === account && couple?.id === space) await advLoadAll(["diary", "diaryVoices"]);
   } catch {
     showAppToast("No se pudo eliminar la entrada.");
+  } finally {
+    button.disabled = false;
+  }
+}
+
+function openDiaryVoice(id) {
+  const entry = advCache.diary.find(row => row.id === id && row.created_by !== user?.id);
+  const voice = advCache.diaryVoices.find(row => row.entry_id === id);
+  if (!entry || (voice && voice.created_by !== user?.id)) return;
+  openAdvModal(voice ? "Editar mi perspectiva" : "Añadir mi perspectiva", `
+    <form class="advForm" data-entry="${esc(id)}" data-id="${esc(voice?.id || "")}" onsubmit="event.preventDefault();saveDiaryVoice(this)">
+      <p class="advMeta">${esc(entry.title)} · ${esc(dateES(entry.entry_date))}</p>
+      <label for="diaryVoiceBody">¿Cómo lo viviste tú?</label>
+      <textarea id="diaryVoiceBody" name="body" maxlength="5000" rows="7" required>${esc(voice?.body || "")}</textarea>
+      <button type="submit" class="btn primary">Guardar mi perspectiva</button>
+      <p role="status"></p>
+    </form>`);
+}
+
+async function saveDiaryVoice(form) {
+  const account = user?.id, space = couple?.id;
+  const button = form.querySelector("button");
+  const status = form.querySelector("[role=status]");
+  const body = form.elements.namedItem("body").value.trim();
+  const { entry, id } = form.dataset;
+  if (!account || !space || button.disabled) return;
+  if (!body || body.length > 5000) {
+    status.textContent = "Escribe una reflexión de entre 1 y 5.000 caracteres.";
+    return;
+  }
+  button.disabled = true;
+  try {
+    const table = sb.from("couple_diary_voices");
+    const query = id ? table.update({body}).eq("id", id).eq("couple_id", space)
+      : table.insert({entry_id:entry, couple_id:space, created_by:account, body});
+    const {error} = await query.select("id").single();
+    if (error) throw error;
+    if (user?.id !== account || couple?.id !== space) return;
+    if (form.isConnected) closeAdvModal();
+    await advLoadAll(["diaryVoices"]);
+    showAppToast("Perspectiva guardada.");
+  } catch {
+    if (form.isConnected) status.textContent = "No se pudo guardar tu perspectiva. Inténtalo de nuevo.";
+  } finally {
+    button.disabled = false;
+  }
+}
+
+async function deleteDiaryVoice(button) {
+  const account = user?.id, space = couple?.id, id = button.dataset.id;
+  if (button.disabled || !space || !advCache.diaryVoices.some(row => row.id === id && row.created_by === account)) return;
+  button.disabled = true;
+  try {
+    if (!await appConfirm("¿Quitar tu perspectiva de esta entrada?", "Quitar perspectiva") ||
+        user?.id !== account || couple?.id !== space) return;
+    const {error} = await sb.from("couple_diary_voices").delete().eq("id", id).eq("couple_id", space).select("id").single();
+    if (error) throw error;
+    if (user?.id === account && couple?.id === space) await advLoadAll(["diaryVoices"]);
+  } catch {
+    showAppToast("No se pudo quitar tu perspectiva.");
   } finally {
     button.disabled = false;
   }
