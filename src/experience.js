@@ -125,6 +125,15 @@ function monthlyRecapDetails(month) {
   const pending = occurrences.filter(p=>!p.completed&&!p.cancelled);
   const cancelled = occurrences.filter(p=>p.cancelled);
   const memories = (advCache.memories||[]).filter(m=>within(m.memory_date)).sort((a,b)=>b.memory_date.localeCompare(a.memory_date));
+  const diaryEntries = advCache.diary.filter(entry => within(entry.entry_date))
+    .sort((a, b) => b.entry_date.localeCompare(a.entry_date) || b.created_at.localeCompare(a.created_at));
+  const diaryRows = diaryEntries.map(entry => monthlyRecapItem(
+    entry.title, entry.entry_date, "diario", entry.id, {
+      icon: "📖",
+      meta: diaryAuthor(entry),
+      description: entry.body.length > 180 ? entry.body.slice(0, 180).trimEnd() + "…" : entry.body,
+    },
+  ));
   const planRow = p => monthlyRecapItem(p.title,p._occurrenceDate,"calendar",p.id,{icon:categoryIcon(p.category),meta:[p.category,p.plan_time?formatTime(p.plan_time):"",p.location].filter(Boolean).join(" · "),status:p.cancelled?"Cancelado":p.completed?"Completado":"Pendiente",description:p.note||""});
   const end = new Date(analysisMonthOffset(month,1)+"-01T12:00:00Z");end.setUTCDate(0);
   const dates = getImportantDateOccurrencesForRange(month+"-01",end.toISOString().slice(0,10)).sort((a,b)=>a.date.localeCompare(b.date));
@@ -137,6 +146,7 @@ function monthlyRecapDetails(month) {
     <div class="adventureStats monthlyRecapStats"><div><strong>${completed.length}</strong><span>planes realizados</span></div><div><strong>${pending.length}</strong><span>planes pendientes</span></div><div><strong>${memories.length}</strong><span>recuerdos</span></div></div>
     ${monthlyRecapSection("✅ Planes realizados",completed.map(planRow),"Todavía no hay planes completados en este mes.")}
     ${monthlyRecapSection("📸 Nuestros recuerdos",memories.map(m=>monthlyRecapItem(m.title,m.memory_date,"memories",m.id,{...m,photo:m.photo_url,icon:"📸",meta:[advCache.places.find(p=>p.id===m.place_id)?.name||m.location,m.category].filter(Boolean).join(" · "),description:m.description})),"Todavía no hay recuerdos en este mes.")}
+    ${monthlyRecapSection("📖 Diario de pareja", diaryRows, "Todavía no hay reflexiones en este mes.")}
     ${monthlyRecapSection("🗓️ Planes pendientes",pending.map(planRow),"No hay planes pendientes en este mes.")}
     ${cancelled.length?monthlyRecapSection("🚫 Planes cancelados",cancelled.map(planRow),""):""}
     ${monthlyRecapSection("💕 Fechas especiales",dates.map(d=>monthlyRecapItem(d.title,d.date,"dates",d.id,{icon:"💕",meta:d.category})),"No hay fechas especiales este mes.")}

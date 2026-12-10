@@ -649,6 +649,16 @@ const wait = () => new Promise((r) => setTimeout(r, 400));
   );
   assert.match(anniversaries.textContent, /Una tarde <juntos>/);
   assert.ok(w.document.querySelector(`[data-advanced-id="${diaryEntry.id}"]`));
+  await w.openMonthlyRecap("2026-11");
+  assert.equal(w.document.querySelector('[data-recap-tab="diario"]'), null);
+  await w.openMonthlyRecap("2026-12");
+  const diaryRecapItem = w.document.querySelector('[data-recap-tab="diario"]');
+  assert.equal(diaryRecapItem.dataset.id, diaryEntry.id);
+  assert.match(diaryRecapItem.textContent, /Una tarde para recordar/);
+  assert.match(diaryRecapItem.textContent, /Gracias por acompañarme/);
+  w.openMonthlyRecapItem(diaryRecapItem);
+  await new Promise(resolve => w.requestAnimationFrame(resolve));
+  assert.ok(w.document.querySelector(".diaryEntry.item-highlight"));
   assert.deepEqual(errors, []);
   console.log(
     "PASS DOM: integrated tabs and legacy routes, photo framing, dream savings, memory edit, plan and goal operations.",

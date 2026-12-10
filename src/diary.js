@@ -1,3 +1,8 @@
+function diaryAuthor(entry) {
+  if (entry.created_by === user?.id) return "Tú";
+  return coupleProfiles.find(profile => profile.user_id === entry.created_by)?.display_name || "Tu pareja";
+}
+
 function renderDiary() {
   const entries = advCache.diary.slice().sort((a, b) =>
     b.entry_date.localeCompare(a.entry_date) || b.created_at.localeCompare(a.created_at));
@@ -7,11 +12,10 @@ function renderDiary() {
     '<p id="diaryEmpty" class="advEmpty" role="status" ' + (entries.length ? "hidden" : "") + '>No hay entradas para mostrar.</p>' +
     entries.map(entry => {
       const own = entry.created_by === user?.id;
-      const author = own ? "Tú" : coupleProfiles.find(profile => profile.user_id === entry.created_by)?.display_name || "Tu pareja";
       const memory = advCache.memories.find(item => item.id === entry.memory_id);
       const plan = plans.find(item => item.id === entry.plan_id);
       return `<article class="advCard diaryEntry" data-advanced-id="${esc(entry.id)}" data-date="${esc(entry.entry_date)}">
-        <div class="advMeta">${esc(dateES(entry.entry_date))} · ${esc(author)}</div>
+        <div class="advMeta">${esc(dateES(entry.entry_date))} · ${esc(diaryAuthor(entry))}</div>
         <h3>${esc(entry.title)}</h3><p style="white-space:pre-wrap;overflow-wrap:anywhere">${esc(entry.body)}</p>
         ${memory || plan ? `<div class="advActions">
           ${memory ? `<button type="button" class="btn" data-diary-memory="${esc(memory.id)}" onclick="navigateToItem('memories',this.dataset.diaryMemory)">📸 ${esc(memory.title)}</button>` : ""}
