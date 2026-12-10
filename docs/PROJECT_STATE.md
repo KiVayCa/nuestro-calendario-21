@@ -793,3 +793,9 @@ dentro del chat. La confirmación solo se registra con la pestaña visible y
 el mensaje dentro del área visible. Se sincroniza por el canal de chat
 existente. Validación de permisos en TEST con dos miembros y un tercero.
 Entrega web con migración, sin APK nueva.
+
+La detección de lectura volvió a ajustarse para registrar mensajes que entran
+en pantalla al desplazarse o cambiar el tamaño de la vista. Las recargas
+conservan la posición al consultar mensajes anteriores. La prueba DOM cubre
+texto, sticker, foto y audio visibles y un mensaje fuera de pantalla.
+Corrección web sin migración adicional ni APK.

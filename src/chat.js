@@ -20,11 +20,11 @@ const chatMediaTypes = new Map([
 const chatSignedMedia = new Map();
 let chatAttachment = null, chatRecording = null, chatAudioRequest = 0, chatSending = false;
 let chatBubbleMessages = [], chatBubbleTimer;
-let chatReadTimer, chatReadPending = false;
+let chatReadTimer, chatReadObserver, chatReadPending = false;
 
 function renderCoupleChat() {
   return advHeader("Nuestro chat", "La conversación de ustedes dos.") +
-    '<section class="advCard coupleChat" aria-label="Conversación"><label class="chatSearch">Buscar mensajes<input id="chatSearch" type="search" placeholder="Buscar en la conversación" oninput="refreshChatThread()"></label><div id="chatThread" onscroll="scheduleChatRead()" role="log" aria-label="Mensajes">' +
+    '<section class="advCard coupleChat" aria-label="Conversación"><label class="chatSearch">Buscar mensajes<input id="chatSearch" type="search" placeholder="Buscar en la conversación" oninput="refreshChatThread()"></label><div id="chatThread" role="log" aria-label="Mensajes">' +
     chatMessageCards() + '</div><form class="chatComposer" onsubmit="event.preventDefault();sendChatMessage(this)">' +
     '<input type="hidden" id="chatReplyId"><div id="chatReplyPreview" hidden></div>' +
     '<label for="chatBody">Mensaje</label><textarea id="chatBody" rows="3" maxlength="2000" placeholder="Escribe un mensaje"></textarea>' +
@@ -99,18 +99,31 @@ function refreshChatThread(scrollToLatest = false) {
   }
   updateChatAttachmentLabel();
   if (follow) thread.scrollTop = thread.scrollHeight;
+  observeUnreadChatMessages(thread);
   scheduleChatRead();
 }
 
-function scheduleChatRead() {
-  clearTimeout(chatReadTimer);
-  if (advancedTab === "chat" && document.visibilityState === "visible") {
-    chatReadTimer = setTimeout(markVisibleChatRead, 250);
+function observeUnreadChatMessages(thread) {
+  chatReadObserver?.disconnect();
+  if (!thread || !window.IntersectionObserver) return;
+  chatReadObserver ||= new IntersectionObserver(scheduleChatRead);
+  for (const card of thread.querySelectorAll("[data-chat-unread]")) {
+    chatReadObserver.observe(card);
   }
 }
 
+function scheduleChatRead() {
+  if (chatReadTimer || advancedTab !== "chat" || document.visibilityState !== "visible") return;
+  chatReadTimer = setTimeout(() => {
+    chatReadTimer = null;
+    void markVisibleChatRead();
+  }, 100);
+}
+
 document.addEventListener("visibilitychange", scheduleChatRead);
-window.addEventListener("scroll", scheduleChatRead, { passive: true });
+document.addEventListener("scroll", scheduleChatRead, { capture: true, passive: true });
+window.visualViewport?.addEventListener("resize", scheduleChatRead);
+window.visualViewport?.addEventListener("scroll", scheduleChatRead);
 window.addEventListener("resize", scheduleChatRead);
 
 async function markVisibleChatRead() {
@@ -120,8 +133,10 @@ async function markVisibleChatRead() {
   if (!thread || !space || !account || advancedTab !== "chat" ||
       document.visibilityState !== "visible" || chatReadPending) return;
   const bounds = thread.getBoundingClientRect();
-  const top = Math.max(0, bounds.top);
-  const bottom = Math.min(window.innerHeight, bounds.bottom);
+  const viewportTop = window.visualViewport?.offsetTop || 0;
+  const viewportHeight = window.visualViewport?.height || window.innerHeight;
+  const top = Math.max(viewportTop, bounds.top);
+  const bottom = Math.min(viewportTop + viewportHeight, bounds.bottom);
   if (top >= bottom) return;
   const ids = [...thread.querySelectorAll("[data-chat-unread]")].filter(card => {
     const rect = card.getBoundingClientRect();
@@ -138,7 +153,10 @@ async function markVisibleChatRead() {
     if (error || user?.id !== account || couple?.id !== space) return;
     const readIds = new Set(batch);
     for (const card of $("chatThread")?.querySelectorAll("[data-chat-unread]") || []) {
-      if (readIds.has(card.dataset.advancedId)) card.removeAttribute("data-chat-unread");
+      if (readIds.has(card.dataset.advancedId)) {
+        chatReadObserver?.unobserve(card);
+        card.removeAttribute("data-chat-unread");
+      }
     }
     scheduleChatRead();
   } catch {

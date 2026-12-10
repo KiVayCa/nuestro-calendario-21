@@ -586,16 +586,24 @@ const wait = () => new Promise((r) => setTimeout(r, 400));
   const incoming = { id: "receipt-partner", couple_id: "pair", created_by: "user-two",
     body: "Mensaje para confirmar lectura", created_at: firstMessage.created_at };
   const offscreen = { ...incoming, id: "receipt-offscreen" };
-  w.__db.couple_chat_messages.push(incoming, offscreen);
+  const visibleMessages = [
+    incoming,
+    { ...incoming, id: "receipt-sticker", body: "Sticker 💗 Te amo" },
+    { ...incoming, id: "receipt-photo", body: "", attachment_kind: "image", attachment_path: "pair/partner/photo.png" },
+    { ...incoming, id: "receipt-audio", body: "", attachment_kind: "audio", attachment_path: "pair/partner/audio.webm" },
+  ];
+  w.__db.couple_chat_messages.push(...visibleMessages, offscreen);
   await w.advLoadAll(["chat"]);
   const receiptThread = w.document.getElementById("chatThread");
   receiptThread.getBoundingClientRect = () => ({ top: 100, bottom: 250 });
-  receiptThread.querySelector('[data-advanced-id="receipt-partner"]').getBoundingClientRect =
-    () => ({ top: 120, bottom: 150 });
+  for (const message of visibleMessages) {
+    receiptThread.querySelector(`[data-advanced-id="${message.id}"]`).getBoundingClientRect =
+      () => ({ top: 120, bottom: 150 });
+  }
   receiptThread.querySelector('[data-advanced-id="receipt-offscreen"]').getBoundingClientRect =
     () => ({ top: 260, bottom: 290 });
   await w.markVisibleChatRead();
-  assert.ok(incoming.read_at);
+  assert.ok(visibleMessages.every(message => message.read_at));
   assert.equal(offscreen.read_at, undefined);
   assert.match(w.document.querySelector(".chatReadReceipt").textContent, /Visto/);
   w.openDiaryEntry();

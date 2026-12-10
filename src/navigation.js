@@ -12,7 +12,10 @@ function showAdvancedTab(tab, options = {}) {
   const previousTab = advancedTab;
   advancedTab = tab;
   if (tab === "chat") dismissChatBubble();
-  if (tab !== "chat") stopChatAudio(true);
+  if (tab !== "chat") {
+    observeUnreadChatMessages(null);
+    stopChatAudio(true);
+  }
   applyPersonalNav();
   animateNextModuleRender =
     previousTab !== tab &&
@@ -76,6 +79,9 @@ function showAdvancedTab(tab, options = {}) {
 function renderAdvanced({ preserveInputs = false } = {}) {
   const c = $("advancedContent");
   if (!c) return;
+  const previousChat = preserveInputs && advancedTab === "chat" ? $("chatThread") : null;
+  const chatScrollTop = previousChat?.scrollTop;
+  const followChat = !previousChat || previousChat.scrollHeight - chatScrollTop - previousChat.clientHeight < 48;
   const drafts = preserveInputs
     ? [...c.querySelectorAll("input[id], textarea[id], select[id]")]
         .filter((control) => control.type !== "file")
@@ -135,7 +141,8 @@ function renderAdvanced({ preserveInputs = false } = {}) {
   if (advancedTab === "diario") filterDiaryEntries();
   if (advancedTab === "chat") {
     replyInChat($("chatReplyId").value, false);
-    refreshChatThread(true);
+    if (!followChat) $("chatThread").scrollTop = chatScrollTop;
+    refreshChatThread(followChat);
   }
   if (advancedTab === "home" && previousHomeUrl) {
     const nextPhoto = c.querySelector("[data-home-photo]");
