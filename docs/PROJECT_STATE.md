@@ -779,3 +779,9 @@ La consulta paginada usa `message_id` y `created_by` para desempatar por la
 clave primaria real. Se conserva el aviso cuando una actualización falla.
 La prueba DOM reproduce el rechazo de la columna inexistente y verifica la
 carga de reacciones y el estado del aviso. Entrega web, sin migración ni APK.
+
+### Controles del chat
+
+Los emojis y stickers se abren desde la carita del compositor. Cada mensaje
+tiene un selector de reacciones y un menú con sus acciones. Las reacciones
+existentes permanecen visibles en el selector cerrado. Entrega web, sin APK.

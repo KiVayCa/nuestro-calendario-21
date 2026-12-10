@@ -29,9 +29,11 @@ function renderCoupleChat() {
     '<label for="chatBody">Mensaje</label><textarea id="chatBody" rows="3" maxlength="2000" placeholder="Escribe un mensaje"></textarea>' +
     '<div class="chatTools"><label class="btn chatFile">📎 Foto o audio<input type="file" id="chatFile" accept="image/jpeg,image/png,image/webp,image/gif,audio/*" onchange="chooseChatFile(this)"></label>' +
     '<button type="button" class="btn" id="chatRecord" onclick="toggleChatAudio()">🎙 Grabar audio</button><span id="chatAttachmentLabel"></span><button type="button" class="btn" id="chatRemoveAttachment" hidden onclick="clearChatAttachment()">Quitar adjunto</button></div>' +
-    '<details class="chatStickerPicker"><summary class="btn">😄 Stickers</summary><div class="chatStickerGrid">' +
+    '<details class="chatStickerPicker chatDisclosure"><summary class="btn chatIcon" aria-label="Emojis y stickers" title="Emojis y stickers">☺</summary><div class="chatComposerPicker"><strong>Emojis</strong><div class="chatReactionPicker">' +
+    chatEmojis.map(emoji => `<button type="button" class="btn chatEmoji" data-insert-emoji="${emoji}" onclick="insertChatEmoji(this)">${emoji}</button>`).join("") +
+    '</div><strong>Stickers</strong><div class="chatStickerGrid">' +
     chatStickers.map(([emoji, label], index) => `<button type="button" class="chatSticker" data-index="${index}" onclick="sendChatSticker(this)"><span aria-hidden="true">${emoji}</span><strong>${esc(label)}</strong></button>`).join("") +
-    '</div></details><button type="submit" class="btn primary">Enviar</button><p id="chatStatus" role="status"></p></form></section>';
+    '</div></div></details><button type="submit" class="btn primary">Enviar</button><p id="chatStatus" role="status"></p></form></section>';
 }
 
 function chatSnippet(message) {
@@ -65,12 +67,22 @@ function chatMessageCards(query = "") {
       <small>${esc(author)} · ${esc(time)}${message.edited_at ? " · Editado" : ""}</small>
       ${reply ? `<blockquote>${esc(chatSnippet(reply).slice(0, 150))}</blockquote>` : ""}
       ${sticker ? `<div class="chatSticker"><span aria-hidden="true">${sticker[0]}</span><strong>${esc(sticker[1])}</strong></div>` : message.body ? `<p>${esc(message.body)}</p>` : ""}${media}
-      <div class="chatTools">${chatEmojis.map(emoji => `<button type="button" class="btn chatEmoji" data-id="${esc(message.id)}" data-emoji="${emoji}" aria-pressed="${ownEmoji === emoji}" aria-label="Reaccionar ${emoji}" onclick="reactInChat(this)">${emoji}${reactions.filter(row => row.emoji === emoji).length || ""}</button>`).join("")}</div>
-      <div class="advActions"><button type="button" class="btn" data-id="${esc(message.id)}" onclick="replyInChat(this.dataset.id)">Responder</button>
+      <div class="chatMessageControls">
+        <details class="chatDisclosure">
+          <summary class="btn chatIcon chatReactTrigger" aria-label="Reaccionar al mensaje" title="Reaccionar al mensaje">
+            ${reactions.length ? chatEmojis.filter(emoji => reactions.some(row => row.emoji === emoji)).join(" ") + " <small>" + reactions.length + "</small>" : "☺"}
+          </summary>
+          <div class="chatReactionPicker">${chatEmojis.map(emoji => `<button type="button" class="btn chatEmoji" data-id="${esc(message.id)}" data-emoji="${emoji}" aria-pressed="${ownEmoji === emoji}" aria-label="Reaccionar ${emoji}" onclick="reactInChat(this)">${emoji}</button>`).join("")}</div>
+        </details>
+        <details class="chatDisclosure chatMessageMenu">
+          <summary class="btn chatIcon" aria-label="Opciones del mensaje" title="Opciones del mensaje">⋯</summary>
+          <div class="chatMessageActions"><button type="button" class="btn" data-id="${esc(message.id)}" onclick="replyInChat(this.dataset.id)">Responder</button>
       ${own && message.body && !sticker ? `<button type="button" class="btn" data-id="${esc(message.id)}" onclick="changeChatMessage(this.dataset.id,false)">Editar</button>` : ""}
-      ${own ? `<button type="button" class="btn" data-id="${esc(message.id)}" onclick="changeChatMessage(this.dataset.id,true)">Eliminar</button>` : ""}
+      ${own ? `<button type="button" class="btn danger" data-id="${esc(message.id)}" onclick="changeChatMessage(this.dataset.id,true)">Eliminar</button>` : ""}
       <button type="button" class="btn" data-id="${esc(message.id)}" onclick="chatToDraft(this.dataset.id,'memory')">Crear recuerdo</button>
-      <button type="button" class="btn" data-id="${esc(message.id)}" onclick="chatToDraft(this.dataset.id,'plan')">Crear plan</button></div></article>`;
+      <button type="button" class="btn" data-id="${esc(message.id)}" onclick="chatToDraft(this.dataset.id,'plan')">Crear plan</button></div>
+        </details>
+      </div></article>`;
   }).join("");
 }
 
@@ -97,6 +109,34 @@ function replyInChat(id, focus = true) {
   preview.innerHTML = message ? `<span>En respuesta a ${esc(chatSnippet(message).slice(0, 150))}</span>
     <button class="btn" type="button" onclick="replyInChat('')">Quitar respuesta</button>` : "";
   if (message && focus) $("chatBody").focus();
+}
+
+document.addEventListener("click", event => {
+  const toggle = event.target.closest(".chatDisclosure > summary");
+  for (const panel of document.querySelectorAll(".chatDisclosure[open]")) {
+    if (toggle?.parentElement === panel) continue;
+    if (!panel.contains(event.target) || event.target.closest(".chatMessageActions button, [data-emoji]")) {
+      panel.open = false;
+    }
+  }
+});
+
+document.addEventListener("keydown", event => {
+  if (event.key !== "Escape") return;
+  const panel = event.target.closest(".chatDisclosure[open]");
+  if (!panel) return;
+  panel.open = false;
+  panel.querySelector("summary").focus();
+});
+
+function insertChatEmoji(button) {
+  const input = $("chatBody");
+  const emoji = button.dataset.insertEmoji;
+  const start = input.selectionStart;
+  if (input.value.length - (input.selectionEnd - start) + emoji.length > input.maxLength) return;
+  input.setRangeText(emoji, start, input.selectionEnd, "end");
+  button.closest("details").open = false;
+  input.focus();
 }
 
 async function sendChatSticker(button) {

@@ -1975,3 +1975,68 @@ body[data-personal-motion="reduced"] .advTab::after{display:none!important}
 .chatStickerPicker{justify-self:start}.chatStickerPicker summary{cursor:pointer}.chatStickerGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(94px,1fr));gap:8px;margin-top:8px}.chatStickerPicker[open]{width:100%}.chatSticker{display:grid;place-items:center;gap:4px;padding:10px;border:1px solid var(--line);border-radius:14px;background:var(--soft);color:var(--ink);text-align:center;font:inherit}.chatSticker span{font-size:2.5rem;line-height:1.1}button.chatSticker{cursor:pointer}button.chatSticker:hover,button.chatSticker:focus-visible{border-color:var(--rose)}
 
 .diaryEntry[hidden], #diaryEmpty[hidden] { display: none; }
+
+.chatMessageControls {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 4px;
+}
+.chatDisclosure { min-width: 0; max-width: 100%; }
+.chatDisclosure > .chatIcon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-width: 38px;
+  min-height: 38px;
+  padding: 4px 8px;
+  list-style: none;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 1.15rem;
+  cursor: pointer;
+}
+.chatDisclosure > summary::-webkit-details-marker { display: none; }
+.chatDisclosure[open] > .chatIcon,
+.chatDisclosure > .chatIcon:hover { background: var(--soft); color: var(--ink); }
+.chatMessageMenu { margin-inline-start: auto; text-align: end; }
+.chatReactionPicker, .chatMessageActions, .chatComposerPicker {
+  margin-top: 4px;
+  padding: 6px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--card);
+  color: var(--ink);
+}
+.chatReactionPicker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+}
+.chatReactionPicker .btn {
+  min-width: 34px;
+  min-height: 36px;
+  padding: 4px;
+  border-radius: 999px;
+  font-size: 1.05rem;
+}
+.chatMessageActions {
+  display: grid;
+  min-width: 9rem;
+  gap: 2px;
+}
+.chatMessageActions .btn {
+  text-align: start;
+  min-height: 40px;
+  padding: 6px 10px;
+}
+.chatComposerPicker { padding: 10px; }
+.chatComposerPicker > .chatReactionPicker {
+  padding: 4px 0;
+  margin-bottom: 8px;
+  border: 0;
+}
