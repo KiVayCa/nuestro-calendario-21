@@ -23,8 +23,8 @@ function scheduleRealtimeRefresh(includePlans = false, keys = null) {
       realtimeKeys.clear();
       if (withPlans) await loadPlans();
       await advLoadAll(keys);
-      if (withPlans && ["home", "analysis", "aventuras", "futuro", "story"].includes(advancedTab))
-        renderAdvanced();
+      if (withPlans && ["home", "analysis", "aventuras", "futuro", "story", "diario"].includes(advancedTab))
+        renderAdvanced({ preserveInputs: advancedTab === "diario" });
     } catch (err) {
       console.warn("No se pudo actualizar el calendario en tiempo real:", err);
     } finally {

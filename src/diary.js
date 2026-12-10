@@ -7,9 +7,15 @@ function renderDiary() {
     entries.map(entry => {
       const own = entry.created_by === user?.id;
       const author = own ? "Tú" : coupleProfiles.find(profile => profile.user_id === entry.created_by)?.display_name || "Tu pareja";
+      const memory = advCache.memories.find(item => item.id === entry.memory_id);
+      const plan = plans.find(item => item.id === entry.plan_id);
       return `<article class="advCard diaryEntry" data-date="${esc(entry.entry_date)}">
         <div class="advMeta">${esc(dateES(entry.entry_date))} · ${esc(author)}</div>
         <h3>${esc(entry.title)}</h3><p style="white-space:pre-wrap;overflow-wrap:anywhere">${esc(entry.body)}</p>
+        ${memory || plan ? `<div class="advActions">
+          ${memory ? `<button type="button" class="btn" data-diary-memory="${esc(memory.id)}" onclick="navigateToItem('memories',this.dataset.diaryMemory)">📸 ${esc(memory.title)}</button>` : ""}
+          ${plan ? `<button type="button" class="btn" data-diary-plan="${esc(plan.id)}" onclick="navigateToItem('calendar',this.dataset.diaryPlan)">🗓️ ${esc(plan.title)}</button>` : ""}
+        </div>` : ""}
         ${own ? `<div class="advActions"><button type="button" class="btn" data-id="${esc(entry.id)}" onclick="openDiaryEntry(this.dataset.id)">Editar</button><button type="button" class="btn danger" data-id="${esc(entry.id)}" onclick="deleteDiaryEntry(this)">Eliminar</button></div>` : ""}
       </article>`;
     }).join("") + "</div>";
@@ -30,7 +36,18 @@ function openDiaryEntry(id) {
     <label for="diaryDate">Fecha</label><input id="diaryDate" name="date" type="date" required value="${esc(entry?.entry_date || $("diaryFilter")?.value || localISODate())}">
     <label for="diaryTitle">Título</label><input id="diaryTitle" name="title" required maxlength="120" value="${esc(entry?.title || "")}">
     <label for="diaryBody">Reflexión</label><textarea id="diaryBody" name="body" rows="7" required maxlength="5000" placeholder="¿Qué agradezco de hoy?">${esc(entry?.body || "")}</textarea>
+    <label for="diaryMemory">Recuerdo (opcional)</label>
+    <select id="diaryMemory" name="memory_id">${diaryLinkOptions(advCache.memories, entry?.memory_id, "Sin recuerdo")}</select>
+    <label for="diaryPlan">Plan (opcional)</label>
+    <select id="diaryPlan" name="plan_id">${diaryLinkOptions(plans, entry?.plan_id, "Sin plan")}</select>
     <button type="submit" class="btn primary">Guardar entrada</button><p role="status"></p></form>`);
+}
+
+function diaryLinkOptions(items, selected, emptyLabel) {
+  const options = futureLinkOptions(items, emptyLabel);
+  return options.map(([id, title]) =>
+    `<option value="${id}"${id && id === esc(selected || "") ? " selected" : ""}>${title}</option>`
+  ).join("");
 }
 
 async function saveDiaryEntry(form) {
@@ -38,7 +55,13 @@ async function saveDiaryEntry(form) {
   const button = form.querySelector("button");
   const status = form.querySelector("[role=status]");
   if (!account || !space || button.disabled) return;
-  const entry = {entry_date:form.elements.namedItem("date").value, title:form.elements.namedItem("title").value.trim(), body:form.elements.namedItem("body").value.trim()};
+  const entry = {
+    entry_date: form.elements.namedItem("date").value,
+    title: form.elements.namedItem("title").value.trim(),
+    body: form.elements.namedItem("body").value.trim(),
+    memory_id: form.elements.namedItem("memory_id").value || null,
+    plan_id: form.elements.namedItem("plan_id").value || null,
+  };
   if (!entry.entry_date || !entry.title || !entry.body) {
     status.textContent = "Completa la fecha, el título y la reflexión.";
     return;

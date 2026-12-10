@@ -808,3 +808,11 @@ esté listo. Prueba con un WebM de cuatro segundos sin duración declarada
 confirma que el archivo corregido informa 4,000 segundos y conserva todas las
 muestras decodificadas. El ajuste se aplica al grabar notas nuevas. Entrega
 web sin migración ni APK. Pendiente prueba física con micrófono en Android.
+
+### Vínculos del diario
+
+Al crear o editar una entrada se puede enlazar un recuerdo, un plan o ambos.
+Los accesos abren el registro original. La base limita los vínculos a la
+misma pareja y desvincula automáticamente el registro al borrarlo, conservando
+la reflexión. Validación DOM de guardado y desvinculación, y prueba SQL en TEST
+de aislamiento y borrado del registro vinculado. Entrega web sin APK nueva.
