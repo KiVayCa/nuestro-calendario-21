@@ -14,13 +14,15 @@ async function loadAdvancedData(keys = Object.keys(advTables)) {
         if (key === "personalPrefs") query = query.eq("user_id", user.id);
         if (key === "notifications")
           query = query.eq("recipient_user_id", user.id);
+        query = query.order("created_at", { ascending: false });
+        // Reactions have a composite primary key instead of an id column.
+        query = key === "chatReactions"
+          ? query.order("message_id").order("created_by")
+          : query.order("id");
         // Page through the API limit so older memories and movements stay available.
         const rows = [];
         for (let offset = 0; ; offset += 500) {
-          const { data, error } = await query
-            .order("created_at", { ascending: false })
-            .order("id")
-            .range(offset, offset + 499);
+          const { data, error } = await query.range(offset, offset + 499);
           if (error) throw error;
           rows.push(...(data || []));
           if (!data || data.length < 500) break;

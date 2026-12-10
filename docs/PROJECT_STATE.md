@@ -771,3 +771,11 @@ fase sin conversar esos ajustes con él.
 - Diario compartido con entradas por fecha, título y reflexión. Ambos integrantes pueden leerlas y cada autor puede editar o eliminar las suyas.
 - El diario usa la navegación, los temas y la personalización existentes. Está disponible desde Más y se puede añadir a la barra de módulos.
 - La migración `couple_diary_entries` aplica permisos por pareja y autor e incluye el diario en la sincronización en tiempo real.
+
+### Sincronización de reacciones del chat
+
+Los registros de producción mostraron respuestas HTTP 400 al cargar reacciones.
+La consulta paginada usa `message_id` y `created_by` para desempatar por la
+clave primaria real. Se conserva el aviso cuando una actualización falla.
+La prueba DOM reproduce el rechazo de la columna inexistente y verifica la
+carga de reacciones y el estado del aviso. Entrega web, sin migración ni APK.

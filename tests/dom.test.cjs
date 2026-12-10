@@ -549,6 +549,8 @@ const wait = () => new Promise((r) => setTimeout(r, 400));
   assert.ok(w.document.querySelector(".chatImage[data-chat-media]"));
   await w.reactInChat(w.document.querySelector('[data-emoji="❤️"]'));
   assert.equal(w.__db.couple_chat_reactions[0].emoji,"❤️");
+  assert.match(w.document.querySelector("#chatThread").textContent, /❤️/);
+  assert.ok(w.document.getElementById("connectionStatus").hidden);
   w.document.getElementById("chatSearch").value="Una respuesta";
   w.refreshChatThread();
   assert.equal(w.document.querySelectorAll("#chatThread .chatBubble").length,1);

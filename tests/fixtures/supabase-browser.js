@@ -69,6 +69,7 @@
     constructor(table) {
       this.table = table;
       this.filters = [];
+      this.orderColumns = [];
       this.value = null;
       this.action = "select";
       this.one = false;
@@ -87,7 +88,8 @@
       this.filters.push((x) => v.includes(x[k]));
       return this;
     }
-    order() {
+    order(column) {
+      this.orderColumns.push(column);
       return this;
     }
     range(a, b) {
@@ -126,6 +128,12 @@
     }
     then(resolve, reject) {
       try {
+        if (this.table === "couple_chat_reactions" && this.orderColumns.includes("id")) {
+          return Promise.resolve({
+            data: null,
+            error: { message: "column couple_chat_reactions.id does not exist" },
+          }).then(resolve, reject);
+        }
         let rows = db[this.table] || [];
         if (this.action === "insert") {
           const input = (
