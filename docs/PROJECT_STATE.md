@@ -816,3 +816,9 @@ Los accesos abren el registro original. La base limita los vínculos a la
 misma pareja y desvincula automáticamente el registro al borrarlo, conservando
 la reflexión. Validación DOM de guardado y desvinculación, y prueba SQL en TEST
 de aislamiento y borrado del registro vinculado. Entrega web sin APK nueva.
+
+### Un día como hoy en el diario
+
+El diario reúne entradas y recuerdos del mismo día y mes de años anteriores,
+ordenados del más reciente al más antiguo, con accesos a los originales.
+Usa la fecha local de Bogotá y no requiere migración ni APK nueva.

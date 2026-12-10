@@ -2047,3 +2047,15 @@ body[data-personal-motion="reduced"] .advTab::after{display:none!important}
   font-weight: 700;
   white-space: nowrap;
 }
+
+.diaryAnniversaries { margin-bottom: 12px; }
+.diaryAnniversaries summary { cursor: pointer; font-weight: 700; }
+.diaryAnniversaries ul { display: grid; gap: 6px; list-style: none; padding: 0; }
+.diaryAnniversaries li > button {
+  display: grid;
+  gap: 4px;
+  width: 100%;
+  text-align: start;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}

@@ -634,6 +634,21 @@ const wait = () => new Promise((r) => setTimeout(r, 400));
   assert.equal(w.__db.couple_diary_entries[0].title, "Una tarde para recordar");
   assert.equal(w.__db.couple_diary_entries[0].memory_id, null);
   assert.equal(w.__db.couple_diary_entries[0].plan_id, "recap-done");
+  const anniversaries = w.document.createElement("div");
+  anniversaries.innerHTML = w.renderDiaryAnniversaries([
+    { id: "old-entry", title: "La primera salida", entry_date: "2025-12-10" },
+    { id: "today-entry", title: "Hoy", entry_date: "2026-12-10" },
+    { id: "other-day", title: "Otra fecha", entry_date: "2025-12-11" }
+  ], [
+    { id: "old-memory", title: "Una tarde <juntos>", memory_date: "2024-12-10" }
+  ], "2026-12-10");
+  assert.equal(anniversaries.querySelector("details").open, true);
+  assert.deepEqual(
+    [...anniversaries.querySelectorAll("button")].map(button => [button.dataset.tab, button.dataset.id]),
+    [["diario", "old-entry"], ["memories", "old-memory"]]
+  );
+  assert.match(anniversaries.textContent, /Una tarde <juntos>/);
+  assert.ok(w.document.querySelector(`[data-advanced-id="${diaryEntry.id}"]`));
   assert.deepEqual(errors, []);
   console.log(
     "PASS DOM: integrated tabs and legacy routes, photo framing, dream savings, memory edit, plan and goal operations.",
