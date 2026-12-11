@@ -856,3 +856,11 @@ Cada integrante puede marcar entradas con una estrella y combinarlas con la
 búsqueda y el filtro por fecha. Se guardan por cuenta y las políticas impiden
 que la pareja vea o modifique la selección ajena. Validación DOM y SQL en TEST.
 Entrega web con migración, sin APK nueva.
+
+### Diario integrado con planes, recuerdos y resumen anual
+
+Desde un recuerdo o el detalle de un plan se abre el diario con el vínculo
+y la fecha ya elegidos. En planes recurrentes se usa la fecha de la ocurrencia.
+«Nuestro año juntos» está disponible en Inicio y en el Diario. Reúne planes
+realizados, recuerdos y entradas por mes y enlaza con cada resumen mensual.
+Validación de build y prueba DOM. Entrega web sin migración ni APK.

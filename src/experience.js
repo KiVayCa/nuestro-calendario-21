@@ -98,8 +98,57 @@ function monthlyRecapCard(showDetails = true, month = countdownToday().slice(0, 
       ${esc(featured.title)}</button>`
         : ""
     }
-    ${showDetails ? '<button class="btn" type="button" onclick="openMonthlyRecap()">Ver resumen del mes</button>' : ""}
+    ${showDetails ? '<button class="btn" type="button" onclick="openMonthlyRecap()">Ver resumen del mes</button> <button class="btn" type="button" onclick="openYearTogether()">Nuestro año juntos</button>' : ""}
   </section>`;
+}
+
+function openYearTogether(year = countdownToday().slice(0, 4)) {
+  const years = new Set([countdownToday().slice(0, 4)]);
+  const dates = [
+    ...advCache.memories.map(memory => memory.memory_date),
+    ...advCache.diary.map(entry => entry.entry_date),
+    ...plans.flatMap(plan => [plan.plan_date, ...(plan.completed_occurrences || [])]),
+  ];
+  for (const date of dates) if (/^\d{4}-/.test(date || "")) years.add(date.slice(0, 4));
+  if (!years.has(year)) return;
+
+  const monthRows = Array.from({ length: 12 }, (_, index) => ({
+    month: year + "-" + String(index + 1).padStart(2, "0"),
+    memories: 0, diary: 0, plans: 0,
+  }));
+  const months = new Map(monthRows.map(row => [row.month, row]));
+  const count = (date, key) => {
+    const row = months.get(date?.slice(0, 7));
+    if (row) row[key]++;
+  };
+  for (const memory of advCache.memories) count(memory.memory_date, "memories");
+  for (const entry of advCache.diary) count(entry.entry_date, "diary");
+  for (const plan of getPlanOccurrencesForRange(year + "-01-01", year + "-12-31")) {
+    if (plan.completed && !plan.cancelled) count(plan._occurrenceDate, "plans");
+  }
+
+  const totals = monthRows.reduce((sum, row) => ({
+    memories: sum.memories + row.memories, diary: sum.diary + row.diary, plans: sum.plans + row.plans,
+  }), { memories: 0, diary: 0, plans: 0 });
+  openAdvModal("Nuestro año juntos", `
+    <div class="yearTogether">
+      <label for="yearTogetherSelect">Año</label>
+      <select id="yearTogetherSelect" onchange="openYearTogether(this.value)">
+        ${[...years].sort().reverse().map(value => `<option${value === year ? " selected" : ""}>${value}</option>`).join("")}
+      </select>
+      <div class="adventureStats">
+        <div><strong>${totals.plans}</strong><span>planes realizados</span></div>
+        <div><strong>${totals.memories}</strong><span>recuerdos</span></div>
+        <div><strong>${totals.diary}</strong><span>entradas del diario</span></div>
+      </div>
+      <div class="yearTogetherMonths">
+        ${monthRows.map(row => `<button type="button" class="btn" data-year-month="${row.month}"
+          onclick="openMonthlyRecap(this.dataset.yearMonth,this.dataset.yearMonth.slice(0,4))">
+          <strong>${esc(albumMonthLabel(row.month))}</strong>
+          <small>${row.plans} planes · ${row.memories} recuerdos · ${row.diary} entradas</small>
+        </button>`).join("")}
+      </div>
+    </div>`);
 }
 
 function monthlyRecapItem(title, date, tab, id, options = {}) {
@@ -156,14 +205,15 @@ function monthlyRecapDetails(month) {
     </div>`;
 }
 
-async function openMonthlyRecap(month = countdownToday().slice(0, 7)) {
+async function openMonthlyRecap(month = countdownToday().slice(0, 7), returnYear = "") {
   if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(month)) return;
   const account = user?.id;
   const space = couple?.id;
   if (!space) return;
   openAdvModal(
     albumMonthLabel(month),
-    `<div class="monthlyRecapNav"><button class="btn" type="button" onclick="openMonthlyRecap('${analysisMonthOffset(month,-1)}')" aria-label="Mes anterior">‹</button><strong>${esc(albumMonthLabel(month))}</strong><button class="btn" type="button" onclick="openMonthlyRecap('${analysisMonthOffset(month,1)}')" aria-label="Mes siguiente">›</button></div>
+    `${/^\d{4}$/.test(returnYear) ? `<button class="btn" type="button" onclick="openYearTogether('${returnYear}')">‹ Volver al año</button>` : ""}
+    <div class="monthlyRecapNav"><button class="btn" type="button" onclick="openMonthlyRecap('${analysisMonthOffset(month,-1)}','${/^\d{4}$/.test(returnYear) ? returnYear : ""}')" aria-label="Mes anterior">‹</button><strong>${esc(albumMonthLabel(month))}</strong><button class="btn" type="button" onclick="openMonthlyRecap('${analysisMonthOffset(month,1)}','${/^\d{4}$/.test(returnYear) ? returnYear : ""}')" aria-label="Mes siguiente">›</button></div>
     ${monthlyRecapCard(false,month)}
     ${monthlyRecapDetails(month)}
     <section class="advCard"><h3>Avance de las metas este mes</h3><div id="monthlyGoalProgress" aria-live="polite">Cargando…</div></section>`,

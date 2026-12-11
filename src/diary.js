@@ -27,6 +27,7 @@ function renderDiary() {
   const entries = advCache.diary.slice().sort((a, b) =>
     b.entry_date.localeCompare(a.entry_date) || b.created_at.localeCompare(a.created_at));
   return advHeader("Diario de pareja", "Escriban cómo vivieron el día y qué quieren recordar.", "Escribir entrada", "openDiaryEntry()") +
+    '<div class="advActions"><button type="button" class="btn" onclick="openYearTogether()">📆 Nuestro año juntos</button></div>' +
     renderDiaryAnniversaries(entries, advCache.memories) +
     `<div class="advCard"><div class="diaryFilters">
       <label for="diarySearch">Buscar en el diario<input type="search" id="diarySearch" placeholder="Título o reflexión" oninput="filterDiaryEntries()"></label>
@@ -122,18 +123,30 @@ async function toggleDiaryFavorite(button) {
   }
 }
 
-function openDiaryEntry(id) {
+function writeDiaryAboutMoment(kind, id, date) {
+  if (kind === "memory") {
+    const memory = advCache.memories.find(item => item.id === id);
+    if (memory) openDiaryEntry(null, { memory_id: id, entry_date: memory.memory_date });
+  } else if (kind === "plan") {
+    const plan = plans.find(item => item.id === id);
+    if (!plan) return;
+    closeDetailModal();
+    openDiaryEntry(null, { plan_id: id, entry_date: date || plan.plan_date });
+  }
+}
+
+function openDiaryEntry(id, draft = {}) {
   const entry = id ? advCache.diary.find(row => row.id === id && row.created_by === user?.id) : null;
   if (id && !entry) return;
   openAdvModal(entry ? "Editar entrada" : "Nueva entrada", `<form class="advForm" onsubmit="event.preventDefault();saveDiaryEntry(this)" data-id="${esc(entry?.id || "")}">
     <p class="advMeta">Al guardar, tu pareja también podrá leer esta entrada.</p>
-    <label for="diaryDate">Fecha</label><input id="diaryDate" name="date" type="date" required value="${esc(entry?.entry_date || $("diaryFilter")?.value || localISODate())}">
+    <label for="diaryDate">Fecha</label><input id="diaryDate" name="date" type="date" required value="${esc(entry?.entry_date || draft.entry_date || $("diaryFilter")?.value || localISODate())}">
     <label for="diaryTitle">Título</label><input id="diaryTitle" name="title" required maxlength="120" value="${esc(entry?.title || "")}">
     <label for="diaryBody">Reflexión</label><textarea id="diaryBody" name="body" rows="7" required maxlength="5000" placeholder="¿Qué agradezco de hoy?">${esc(entry?.body || "")}</textarea>
     <label for="diaryMemory">Recuerdo (opcional)</label>
-    <select id="diaryMemory" name="memory_id">${diaryLinkOptions(advCache.memories, entry?.memory_id, "Sin recuerdo")}</select>
+    <select id="diaryMemory" name="memory_id">${diaryLinkOptions(advCache.memories, entry?.memory_id ?? draft.memory_id, "Sin recuerdo")}</select>
     <label for="diaryPlan">Plan (opcional)</label>
-    <select id="diaryPlan" name="plan_id">${diaryLinkOptions(plans, entry?.plan_id, "Sin plan")}</select>
+    <select id="diaryPlan" name="plan_id">${diaryLinkOptions(plans, entry?.plan_id ?? draft.plan_id, "Sin plan")}</select>
     <button type="submit" class="btn primary">Guardar entrada</button><p role="status"></p></form>`);
 }
 
@@ -170,7 +183,7 @@ async function saveDiaryEntry(form) {
     if (error) throw error;
     if (user?.id !== account || couple?.id !== space) return;
     if (form.isConnected) closeAdvModal();
-    if ($("diaryFilter")?.value) $("diaryFilter").value = entry.entry_date;
+    if (advancedTab === "diario" && $("diaryFilter")?.value) $("diaryFilter").value = entry.entry_date;
     await advLoadAll(["diary"]);
     showAppToast("Entrada guardada.");
   } catch {

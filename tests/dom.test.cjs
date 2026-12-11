@@ -717,6 +717,30 @@ const wait = () => new Promise((r) => setTimeout(r, 400));
   w.openModal("2026-12-21");
   w.writeDiaryFromPlanDate();
   assert.equal(w.document.getElementById("diaryDate").value, "2026-12-21");
+  w.closeAdvModal();
+  w.showAdvancedTab("memories");
+  const diaryMemoryButton = w.document.querySelector('[data-diary-source="memory-one"]');
+  assert.ok(diaryMemoryButton);
+  w.writeDiaryAboutMoment("memory", diaryMemoryButton.dataset.diarySource);
+  assert.equal(w.document.getElementById("diaryMemory").value, "memory-one");
+  assert.equal(w.document.getElementById("diaryDate").value,
+    w.__db.memories.find(memory => memory.id === "memory-one").memory_date);
+  w.closeAdvModal();
+  w.showAdvancedTab("calendar");
+  w.openPlanDetail("recap-done", "2026-11-10");
+  w.document.getElementById("diaryFromPlanDetail").click();
+  assert.equal(w.document.getElementById("diaryPlan").value, "recap-done");
+  assert.equal(w.document.getElementById("diaryDate").value, "2026-11-10");
+  w.closeAdvModal();
+  w.openYearTogether("2026");
+  assert.equal(w.document.querySelectorAll("[data-year-month]").length, 12);
+  const december = w.document.querySelector('[data-year-month="2026-12"]');
+  assert.match(december.textContent, /2 entradas/);
+  const november = w.document.querySelector('[data-year-month="2026-11"]');
+  assert.match(november.textContent, /[1-9]\d* planes/);
+  await w.openMonthlyRecap(december.dataset.yearMonth, "2026");
+  assert.ok(w.document.querySelector('[data-recap-tab="diario"]'));
+  assert.match(w.document.getElementById("advModalBody").textContent, /Volver al año/);
   assert.deepEqual(errors, []);
   console.log(
     "PASS DOM: integrated tabs and legacy routes, photo framing, dream savings, memory edit, plan and goal operations.",

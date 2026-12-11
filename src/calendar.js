@@ -784,6 +784,7 @@ function openPlanDetail(id, occurrenceDate) {
   $("detailIcon").textContent = categoryIcon(plan.category);
 
   $("detailTitle").textContent = plan.title;
+  $("diaryFromPlanDetail").onclick = () => writeDiaryAboutMoment("plan", plan.id, date);
 
   $("detailDate").textContent = formatDate(occurrenceDate || plan.plan_date);
 
