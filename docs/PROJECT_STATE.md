@@ -849,3 +849,10 @@ prueba SQL de permisos en TEST. Entrega web con migración, sin APK nueva.
 Un indicador 📖 abre las reflexiones de una fecha. Desde el formulario de plan
 nuevo o desde un festivo se puede ir al diario a escribir con la fecha
 preseleccionada. Validación DOM de ambos accesos. Entrega web sin migración ni APK.
+
+### Favoritos personales del diario
+
+Cada integrante puede marcar entradas con una estrella y combinarlas con la
+búsqueda y el filtro por fecha. Se guardan por cuenta y las políticas impiden
+que la pareja vea o modifique la selección ajena. Validación DOM y SQL en TEST.
+Entrega web con migración, sin APK nueva.

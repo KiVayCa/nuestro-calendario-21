@@ -2090,3 +2090,14 @@ body[data-personal-motion="reduced"] .advTab::after{display:none!important}
   cursor: pointer;
 }
 #diaryFromPlanDate[hidden] { display: none; }
+
+.diaryEntryHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.diaryFavoriteStar { font-size: 1.25rem; }
+.diaryFavoriteStar[aria-pressed="true"] { color: var(--ink); background: var(--soft); }
+.diaryFilters .diaryFavoritesFilter { display: flex; align-items: center; align-self: center; }
+.diaryFavoritesFilter input { width: auto; }

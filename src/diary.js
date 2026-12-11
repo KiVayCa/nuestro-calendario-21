@@ -22,6 +22,7 @@ function diaryAuthor(entry) {
 }
 
 function renderDiary() {
+  const favorites = new Set(advCache.diaryFavorites.map(row => row.entry_id));
   const voices = new Map(advCache.diaryVoices.map(voice => [voice.entry_id, voice]));
   const entries = advCache.diary.slice().sort((a, b) =>
     b.entry_date.localeCompare(a.entry_date) || b.created_at.localeCompare(a.created_at));
@@ -30,15 +31,22 @@ function renderDiary() {
     `<div class="advCard"><div class="diaryFilters">
       <label for="diarySearch">Buscar en el diario<input type="search" id="diarySearch" placeholder="Título o reflexión" oninput="filterDiaryEntries()"></label>
       <label for="diaryFilter">Consultar una fecha<input type="date" id="diaryFilter" onchange="filterDiaryEntries()"></label>
+      <label class="diaryFavoritesFilter"><input type="checkbox" id="diaryFavoritesOnly" onchange="filterDiaryEntries()"> Solo mis favoritos</label>
     </div>` +
     '<p id="diaryEmpty" class="advEmpty" role="status" ' + (entries.length ? "hidden" : "") + '>No hay entradas para mostrar.</p>' +
     entries.map(entry => {
       const own = entry.created_by === user?.id;
       const voice = voices.get(entry.id);
+      const favorite = favorites.has(entry.id);
       const memory = advCache.memories.find(item => item.id === entry.memory_id);
       const plan = plans.find(item => item.id === entry.plan_id);
       return `<article class="advCard diaryEntry" data-advanced-id="${esc(entry.id)}" data-date="${esc(entry.entry_date)}">
-        <div class="advMeta">${esc(dateES(entry.entry_date))} · ${esc(diaryAuthor(entry))}</div>
+        <div class="diaryEntryHeader">
+          <div class="advMeta">${esc(dateES(entry.entry_date))} · ${esc(diaryAuthor(entry))}</div>
+          <button type="button" class="btn diaryFavoriteStar" aria-label="Favorito personal" aria-pressed="${favorite}"
+            title="${favorite ? "Quitar de mis favoritos" : "Añadir a mis favoritos"}"
+            data-entry-id="${esc(entry.id)}" onclick="toggleDiaryFavorite(this)">${favorite ? "★" : "☆"}</button>
+        </div>
         <h3>${esc(entry.title)}</h3><p class="diaryReflection">${esc(entry.body)}</p>
         ${voice ? `<section class="diarySecondVoice" aria-label="Segunda voz">
           <strong>${esc(voice.created_by === user?.id ? "Tu perspectiva" : "Perspectiva de " + diaryAuthor(voice))}</strong>
@@ -78,16 +86,39 @@ function renderDiaryAnniversaries(entries, memories, today = countdownToday()) {
 
 function filterDiaryEntries() {
   const date = $("diaryFilter")?.value;
+  const favoritesOnly = $("diaryFavoritesOnly")?.checked;
   const entries = [...document.querySelectorAll(".diaryEntry")];
   const query = storySearch($("diarySearch")?.value.trim());
   for (const entry of entries) {
     const text = [...entry.querySelectorAll("h3, .diaryReflection")].map(part => part.textContent).join(" ");
-    entry.hidden = Boolean((date && entry.dataset.date !== date) || (query && !storySearch(text).includes(query)));
+    entry.hidden = Boolean((date && entry.dataset.date !== date) || (query && !storySearch(text).includes(query)) ||
+      (favoritesOnly && !entry.querySelector('.diaryFavoriteStar[aria-pressed="true"]')));
   }
   const empty = $("diaryEmpty");
   if (empty) {
     empty.hidden = entries.some(entry => !entry.hidden);
-    empty.textContent = query || date ? "No hay entradas que coincidan." : "No hay entradas para mostrar.";
+    empty.textContent = query || date ? "No hay entradas que coincidan." :
+      favoritesOnly ? "Todavía no tienes entradas favoritas." : "No hay entradas para mostrar.";
+  }
+}
+
+async function toggleDiaryFavorite(button) {
+  const account = user?.id, space = couple?.id, entry = button.dataset.entryId;
+  if (!account || !space || button.disabled) return;
+  const favorite = button.getAttribute("aria-pressed") === "true";
+  button.disabled = true;
+  try {
+    const table = sb.from("couple_diary_favorites");
+    const {error} = favorite
+      ? await table.delete().eq("couple_id", space).eq("user_id", account).eq("entry_id", entry)
+      : await table.insert({ couple_id:space, user_id:account, entry_id:entry });
+    if (error && (favorite || error.code !== "23505")) throw error;
+    if (user?.id !== account || couple?.id !== space) return;
+    await advLoadAll(["diaryFavorites"]);
+  } catch {
+    showAppToast("No se pudo actualizar tu favorito.");
+  } finally {
+    button.disabled = false;
   }
 }
 
@@ -161,7 +192,7 @@ async function deleteDiaryEntry(button) {
         user?.id !== account || couple?.id !== space) return;
     const {error} = await sb.from("couple_diary_entries").delete().eq("id", id).eq("couple_id", space).select("id").single();
     if (error) throw error;
-    if (user?.id === account && couple?.id === space) await advLoadAll(["diary", "diaryVoices"]);
+    if (user?.id === account && couple?.id === space) await advLoadAll(["diary", "diaryVoices", "diaryFavorites"]);
   } catch {
     showAppToast("No se pudo eliminar la entrada.");
   } finally {
