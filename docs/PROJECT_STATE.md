@@ -872,3 +872,11 @@ con precio opcional en COP, enlace, nota y prioridad. Los filtros combinan
 lista, prioridad y estado. Cada integrante edita, cumple y elimina sus propios
 deseos. Los deseos personales son privados en la base de datos.
 Validación DOM, permisos SQL en TEST y entrega web sin APK nueva.
+
+### Fase 19 · Nuestros viajes
+
+Viajes compartidos con fechas, itinerario, alojamiento, reservas, lista de
+equipaje y presupuesto en COP. Los gastos registrados reducen el saldo del
+viaje y no crean movimientos en Presupuesto. Ambos integrantes pueden
+actualizar la información. Validación DOM y permisos SQL en TEST.
+Entrega web con migración, sin APK nueva.

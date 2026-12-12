@@ -37,6 +37,7 @@ const sources = [
   "chat",
   "diary",
   "wishlist",
+  "trips",
   "story",
   "budget",
   "settings",
