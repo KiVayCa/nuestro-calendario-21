@@ -115,6 +115,7 @@ function renderAdvanced({ preserveInputs = false } = {}) {
     wishlist: renderWishlist,
     viajes: renderTrips,
     conexiones: renderConnectionActivities,
+    hogar: renderHomePlanner,
     letters: renderAdvLetters,
     capsulas: renderCapsules,
     musica: () => renderSoundtrack().replace('<div class="advCard musicPlaylist">', spotifyPanel()+spotifyConnectDeviceCard()+'<div class="advCard musicPlaylist">'),

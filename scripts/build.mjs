@@ -39,6 +39,7 @@ const sources = [
   "wishlist",
   "trips",
   "connection-activities",
+  "home-planner",
   "story",
   "budget",
   "settings",

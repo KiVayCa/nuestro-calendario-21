@@ -810,6 +810,28 @@ const wait = () => new Promise((r) => setTimeout(r, 400));
   assert.match(habitCard().textContent, /Completado/);
   assert.equal(w.connectionWeekStart("2026-12-13"), "2026-12-07");
   assert.equal(w.connectionWeekStart("2026-12-14"), "2026-12-14");
+  w.closeAdvModal();
+  w.showAdvancedTab("hogar");
+  w.openHomePlannerForm();
+  const roomForm = w.document.getElementById("homePlannerTitle").form;
+  roomForm.elements.title.value = "Sala";
+  roomForm.elements.budget_cop.value = "100000";
+  await w.saveHomePlannerForm(roomForm);
+  const room = w.__db.couple_home_rooms[0];
+  w.openHomePlannerForm(room.id, "");
+  const purchaseForm = w.document.getElementById("homePlannerTitle").form;
+  purchaseForm.elements.title.value = "Mesa";
+  purchaseForm.elements.estimate_cop.value = "50000";
+  await w.saveHomePlannerForm(purchaseForm);
+  const purchase = w.__db.couple_home_purchases[0];
+  const purchaseCard = () => w.document.querySelector(`[data-advanced-id="${purchase.id}"]`);
+  assert.match(purchaseCard().textContent, /Pendiente/);
+  w.openHomePlannerForm(room.id, purchase.id);
+  const receiptForm = w.document.getElementById("homePlannerTitle").form;
+  receiptForm.elements.paid_cop.value = "42000";
+  await w.saveHomePlannerForm(receiptForm);
+  assert.match(purchaseCard().textContent, /Comprado/);
+  assert.match(w.document.getElementById("advancedContent").textContent, /58[.,]000/);
   assert.deepEqual(errors, []);
   console.log(
     "PASS DOM: integrated tabs and legacy routes, photo framing, dream savings, memory edit, plan and goal operations.",

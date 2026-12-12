@@ -888,3 +888,10 @@ Bogotá), tiempo de calidad con fecha y hora, y temas de conversación con notas
 y estado. Ambos integrantes pueden gestionar estas actividades. Las fechas
 de tiempo de calidad se guardan dentro del módulo. Validación DOM y permisos
 SQL en TEST. Entrega web con migración, sin APK nueva.
+
+### Fase 21 · Nuestro hogar
+
+Espacios compartidos con notas y presupuesto en COP. Por espacio se anotan
+muebles y compras con enlace, estimado y valor pagado. El resumen distingue
+compras realizadas, pendientes y saldo por espacio. Los importes se guardan
+en Nuestro hogar. Validación DOM y permisos SQL en TEST. Entrega web sin APK.
