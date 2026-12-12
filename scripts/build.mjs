@@ -38,6 +38,7 @@ const sources = [
   "diary",
   "wishlist",
   "trips",
+  "connection-activities",
   "story",
   "budget",
   "settings",

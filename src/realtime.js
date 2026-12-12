@@ -128,6 +128,8 @@ async function setupAdvancedRealtime(force = false) {
     "couple_music",
     "couple_knowing_answers",
     "couple_connection",
+    "couple_connection_activities",
+    "couple_habit_weeks",
     "couple_chat_messages",
     "couple_diary_entries",
     "couple_trips",

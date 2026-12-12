@@ -880,3 +880,11 @@ equipaje y presupuesto en COP. Los gastos registrados reducen el saldo del
 viaje y no crean movimientos en Presupuesto. Ambos integrantes pueden
 actualizar la información. Validación DOM y permisos SQL en TEST.
 Entrega web con migración, sin APK nueva.
+
+### Fase 20 · Nuestra conexión
+
+Hábitos compartidos con confirmación semanal (lunes a domingo, hora de
+Bogotá), tiempo de calidad con fecha y hora, y temas de conversación con notas
+y estado. Ambos integrantes pueden gestionar estas actividades. Las fechas
+de tiempo de calidad se guardan dentro del módulo. Validación DOM y permisos
+SQL en TEST. Entrega web con migración, sin APK nueva.

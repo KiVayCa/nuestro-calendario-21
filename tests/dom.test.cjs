@@ -794,6 +794,22 @@ const wait = () => new Promise((r) => setTimeout(r, 400));
   await w.saveTripForm(packingForm);
   await w.toggleTripPacking(w.document.querySelector('[onclick="toggleTripPacking(this)"]'));
   assert.match(w.document.getElementById("advModalBody").textContent, /Equipaje · 1\/1/);
+  w.closeAdvModal();
+  w.showAdvancedTab("conexiones");
+  for (const [kind, title] of [["habit","Orar juntos"],["quality","Cena sin pantallas"],["topic","Hablar de la semana"]]) {
+    w.openConnectionActivity(kind);
+    const form = w.document.getElementById("connectionTitle").form;
+    form.elements.title.value = title;
+    await w.saveConnectionActivity(form);
+    assert.match(w.document.getElementById("advancedContent").textContent, new RegExp(title));
+  }
+  const habit = w.__db.couple_connection_activities.find(row => row.kind === "habit");
+  const habitCard = () => w.document.querySelector(`[data-advanced-id="${habit.id}"]`);
+  await w.toggleConnectionActivity(habitCard().querySelector('[onclick="toggleConnectionActivity(this)"]'));
+  assert.equal(w.__db.couple_habit_weeks[0].activity_id, habit.id);
+  assert.match(habitCard().textContent, /Completado/);
+  assert.equal(w.connectionWeekStart("2026-12-13"), "2026-12-07");
+  assert.equal(w.connectionWeekStart("2026-12-14"), "2026-12-14");
   assert.deepEqual(errors, []);
   console.log(
     "PASS DOM: integrated tabs and legacy routes, photo framing, dream savings, memory edit, plan and goal operations.",
