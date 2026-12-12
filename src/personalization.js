@@ -10,6 +10,7 @@ personalModules.diario = "📖 Diario de pareja";
 personalModules.wishlist = "🎁 Lista de deseos";
 personalModules.conexiones = "💕 Nuestra conexión";
 personalModules.hogar = "🏠 Nuestro hogar";
+personalModules.entretenimiento = "🍿 Entretenimiento";
 personalModules.viajes = "✈️ Nuestros viajes";
 function moduleAvailable(key){return key!=="matrimonio" || (advCache.futureProjects||[]).some(p=>p.category==="marriage");}
 const personalSections={stats:"Contadores",next:"Próximo plan",recap:"Resumen del mes",countdown:"Cuenta regresiva",week:"Próximos siete días",question:"Pregunta diaria",summary:"Resumen de sueños, cartas, retos y metas"};

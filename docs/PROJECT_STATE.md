@@ -895,3 +895,10 @@ Espacios compartidos con notas y presupuesto en COP. Por espacio se anotan
 muebles y compras con enlace, estimado y valor pagado. El resumen distingue
 compras realizadas, pendientes y saldo por espacio. Los importes se guardan
 en Nuestro hogar. Validación DOM y permisos SQL en TEST. Entrega web sin APK.
+
+### Fase 22 · Entretenimiento
+
+Lista compartida de películas y series, filtros por tipo y estado, y fecha
+al marcar un título como visto. Cada integrante puede guardar y editar su
+propia calificación de una a cinco estrellas. Ambos pueden ver las dos.
+Validación DOM y permisos SQL en TEST. Entrega web sin APK nueva.

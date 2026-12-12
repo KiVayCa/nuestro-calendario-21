@@ -116,6 +116,7 @@ function renderAdvanced({ preserveInputs = false } = {}) {
     viajes: renderTrips,
     conexiones: renderConnectionActivities,
     hogar: renderHomePlanner,
+    entretenimiento: renderEntertainment,
     letters: renderAdvLetters,
     capsulas: renderCapsules,
     musica: () => renderSoundtrack().replace('<div class="advCard musicPlaylist">', spotifyPanel()+spotifyConnectDeviceCard()+'<div class="advCard musicPlaylist">'),
@@ -145,6 +146,7 @@ function renderAdvanced({ preserveInputs = false } = {}) {
   }
   if (advancedTab === "diario") filterDiaryEntries();
   if (advancedTab === "wishlist") filterWishlist();
+  if (advancedTab === "entretenimiento") filterEntertainment();
   if (advancedTab === "chat") {
     replyInChat($("chatReplyId").value, false);
     if (!followChat) $("chatThread").scrollTop = chatScrollTop;

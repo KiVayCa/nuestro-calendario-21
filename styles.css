@@ -2115,3 +2115,6 @@ body[data-personal-motion="reduced"] .advTab::after{display:none!important}
 .wishlistFilters label:first-child { flex: 0 1 auto; }
 .wishlistItem[hidden], #wishlistEmpty[hidden] { display: none; }
 .wishlistItem h3 { overflow-wrap: anywhere; }
+
+.watchItem[hidden], #watchEmpty[hidden] { display: none; }
+.watchItem h3 { overflow-wrap: anywhere; }

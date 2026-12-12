@@ -131,6 +131,8 @@ async function setupAdvancedRealtime(force = false) {
     "couple_connection_activities",
     "couple_habit_weeks",
     "couple_home_rooms",
+    "couple_watchlist",
+    "couple_watch_ratings",
     "couple_home_purchases",
     "couple_chat_messages",
     "couple_diary_entries",

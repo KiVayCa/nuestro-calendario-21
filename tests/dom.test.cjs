@@ -832,6 +832,28 @@ const wait = () => new Promise((r) => setTimeout(r, 400));
   await w.saveHomePlannerForm(receiptForm);
   assert.match(purchaseCard().textContent, /Comprado/);
   assert.match(w.document.getElementById("advancedContent").textContent, /58[.,]000/);
+  w.closeAdvModal();
+  w.showAdvancedTab("entretenimiento");
+  w.openWatchForm();
+  const watchForm = w.document.getElementById("watchTitle").form;
+  watchForm.elements.title.value = "Serie para el fin de semana";
+  watchForm.elements.kind.value = "series";
+  await w.saveWatchForm(watchForm);
+  const watched = w.__db.couple_watchlist[0];
+  const watchCard = () => w.document.querySelector(`[data-advanced-id="${watched.id}"]`);
+  assert.match(watchCard().textContent, /Serie ·\s*Pendiente/);
+  w.document.getElementById("watchKind").value = "movie";
+  w.filterEntertainment();
+  assert.equal(watchCard().hidden, true);
+  w.document.getElementById("watchKind").value = "series";
+  w.filterEntertainment();
+  await w.changeWatchState(watchCard().querySelector('[onclick="changeWatchState(this)"]'));
+  assert.ok(watched.watched_on);
+  w.openWatchRating(watched.id);
+  const ratingForm = w.document.getElementById("watchScore").form;
+  ratingForm.elements.score.value = "4";
+  await w.saveWatchRating(ratingForm);
+  assert.match(watchCard().textContent, /Tú · ★ 4\/5/);
   assert.deepEqual(errors, []);
   console.log(
     "PASS DOM: integrated tabs and legacy routes, photo framing, dream savings, memory edit, plan and goal operations.",
