@@ -2111,3 +2111,7 @@ body[data-personal-motion="reduced"] .advTab::after{display:none!important}
 }
 .yearTogetherMonths > button { display: grid; gap: 4px; text-align: start; }
 .yearTogetherMonths small { color: var(--muted); }
+
+.wishlistFilters label:first-child { flex: 0 1 auto; }
+.wishlistItem[hidden], #wishlistEmpty[hidden] { display: none; }
+.wishlistItem h3 { overflow-wrap: anywhere; }

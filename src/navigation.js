@@ -68,6 +68,7 @@ function showAdvancedTab(tab, options = {}) {
     if (hero) hero.classList.add("appTabHidden");
     if (cards) cards.classList.add("appTabHidden");
     renderAdvanced();
+    if (tab === "wishlist" && previousTab !== tab) void advLoadAll(["wishlist"]);
     if (!options.skipScroll)
       setTimeout(
         () => area?.scrollIntoView({ behavior: "smooth", block: "start" }),
@@ -111,6 +112,7 @@ function renderAdvanced({ preserveInputs = false } = {}) {
     memories: renderAdvMemories,
     chat: renderCoupleChat,
     diario: renderDiary,
+    wishlist: renderWishlist,
     letters: renderAdvLetters,
     capsulas: renderCapsules,
     musica: () => renderSoundtrack().replace('<div class="advCard musicPlaylist">', spotifyPanel()+spotifyConnectDeviceCard()+'<div class="advCard musicPlaylist">'),
@@ -139,6 +141,7 @@ function renderAdvanced({ preserveInputs = false } = {}) {
     }
   }
   if (advancedTab === "diario") filterDiaryEntries();
+  if (advancedTab === "wishlist") filterWishlist();
   if (advancedTab === "chat") {
     replyInChat($("chatReplyId").value, false);
     if (!followChat) $("chatThread").scrollTop = chatScrollTop;

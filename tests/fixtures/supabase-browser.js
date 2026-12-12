@@ -151,7 +151,7 @@
           selected.forEach((x) => Object.assign(x, this.value));
         if (this.action === "delete")
           db[this.table] = rows.filter((x) => !selected.includes(x));
-        const resultRows = this.table === "couple_diary_voices"
+        const resultRows = ["couple_diary_voices", "couple_wishlist"].includes(this.table)
           ? selected.map(row => ({ ...row }))
           : selected;
         return Promise.resolve({

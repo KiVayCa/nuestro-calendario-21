@@ -864,3 +864,11 @@ y la fecha ya elegidos. En planes recurrentes se usa la fecha de la ocurrencia.
 «Nuestro año juntos» está disponible en Inicio y en el Diario. Reúne planes
 realizados, recuerdos y entradas por mes y enlaza con cada resumen mensual.
 Validación de build y prueba DOM. Entrega web sin migración ni APK.
+
+### Fase 18 · Lista de deseos
+
+Desde la navegación personalizable se crean deseos personales o compartidos,
+con precio opcional en COP, enlace, nota y prioridad. Los filtros combinan
+lista, prioridad y estado. Cada integrante edita, cumple y elimina sus propios
+deseos. Los deseos personales son privados en la base de datos.
+Validación DOM, permisos SQL en TEST y entrega web sin APK nueva.

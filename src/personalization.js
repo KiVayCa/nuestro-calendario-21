@@ -7,6 +7,7 @@ const personalModules={
 };
 const personalRequired=new Set(["home","calendar","settings"]);
 personalModules.diario = "📖 Diario de pareja";
+personalModules.wishlist = "🎁 Lista de deseos";
 function moduleAvailable(key){return key!=="matrimonio" || (advCache.futureProjects||[]).some(p=>p.category==="marriage");}
 const personalSections={stats:"Contadores",next:"Próximo plan",recap:"Resumen del mes",countdown:"Cuenta regresiva",week:"Próximos siete días",question:"Pregunta diaria",summary:"Resumen de sueños, cartas, retos y metas"};
 let personalDraft=null, personalBusy=false;
